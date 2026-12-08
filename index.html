@@ -1,0 +1,2840 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRAMMAR UAS SURVIVAL CAMP</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-soft: #eef3f8;
+      --text: #182230;
+      --muted: #55657a;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #0d9488;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --success: #15803d;
+      --border: #dce4ee;
+      --radius: 16px;
+      --shadow: 0 6px 20px rgba(24, 34, 48, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar & Mobile Header */
+    .sidebar {
+      width: 270px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      flex-shrink: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      min-height: 44px;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .nav-btn.active {
+      background: #eff6ff;
+      color: var(--primary-dark);
+      border-color: #bfdbfe;
+    }
+
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mobile-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      z-index: 35;
+    }
+
+    .mobile-overlay.open {
+      display: block;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 28px 32px 64px;
+      max-width: 1160px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .page-section {
+      display: none;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+      border: 1px solid #dbeafe;
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .hero-card h1 {
+      font-size: 1.7rem;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .hero-card p {
+      color: var(--muted);
+      max-width: 72ch;
+      margin-bottom: 18px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover {
+      background: #0f766e;
+    }
+
+    .btn-danger-soft {
+      background: #fef2f2;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .section-header {
+      margin: 24px 0 14px;
+    }
+
+    .section-header h2 {
+      font-size: 1.28rem;
+      margin-bottom: 4px;
+    }
+
+    .section-header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .topic-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .topic-card:hover {
+      border-color: #93c5fd;
+      transform: translateY(-2px);
+    }
+
+    .topic-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #eff6ff;
+      color: var(--primary-dark);
+    }
+
+    .pill-success {
+      background: #dcfce7;
+      color: var(--success);
+    }
+
+    .pill-warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 10px;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 10px 0;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .example-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .example-en {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .example-id {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 540px;
+      background: var(--surface);
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-weight: 700;
+    }
+
+    .mistake-wrong {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .mistake-right {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .module-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-pill {
+      white-space: nowrap;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    .tab-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .sub-tab {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    .sub-tab.active {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: var(--primary-dark);
+    }
+
+    /* Quiz & Mock Exam */
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 46px;
+    }
+
+    .option-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary-dark);
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 0.95rem;
+      margin: 12px 0;
+      min-height: 46px;
+    }
+
+    .feedback-box {
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+      border: 1px solid transparent;
+    }
+
+    .feedback-box.correct {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .feedback-box.wrong {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+
+    /* Flashcards */
+    .flashcard {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      margin: 14px 0;
+    }
+
+    .flashcard-front {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin: 12px 0;
+    }
+
+    .flashcard-back {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+      border-left: 4px solid var(--accent);
+    }
+
+    .q-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+      gap: 6px;
+      margin: 14px 0;
+    }
+
+    .q-num-btn {
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .q-num-btn.current {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .q-num-btn.answered {
+      background: #dbeafe;
+      border-color: #93c5fd;
+      color: #1e3a8a;
+    }
+
+    .alert-banner {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 860px) {
+      .mobile-topbar {
+        display: flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        left: -280px;
+        top: 0;
+        height: 100vh;
+        transition: left 0.22s ease;
+      }
+
+      .sidebar.open {
+        left: 0;
+      }
+
+      .main-content {
+        padding: 18px 16px 56px;
+      }
+
+      .hero-card h1 {
+        font-size: 1.38rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn btn-secondary" id="menuToggleBtn" aria-label="Buka Menu">☰</button>
+      <div>
+        <div style="font-weight:800;font-size:0.95rem;">GRAMMAR UAS SURVIVAL CAMP</div>
+        <div style="font-size:0.75rem;color:var(--muted);">Persiapan UAS Bahasa Inggris</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="navigateTo('mock-exam')">Mock Exam</button>
+  </div>
+
+  <div class="mobile-overlay" id="mobileOverlay" onclick="closeSidebar()"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-badge">GU</div>
+        <div>
+          <div class="brand-title">GRAMMAR UAS SURVIVAL CAMP</div>
+          <div class="brand-sub">Belajar dari Nol • Siap UAS</div>
+        </div>
+      </div>
+      <nav class="nav-list" id="mainNav">
+        <button class="nav-btn active" data-page="dashboard" onclick="navigateTo('dashboard')">1. Dashboard</button>
+        <button class="nav-btn" data-page="basics" onclick="navigateTo('basics')">2. Grammar Basics</button>
+        <button class="nav-btn" data-page="learn" onclick="navigateTo('learn')">3. Learn Grammar (6 Topik)</button>
+        <button class="nav-btn" data-page="practice" onclick="navigateTo('practice')">4. Practice Center</button>
+        <button class="nav-btn" data-page="flashcards" onclick="navigateTo('flashcards')">5. Flashcards</button>
+        <button class="nav-btn" data-page="mock-exam" onclick="navigateTo('mock-exam')">6. UAS Mock Exam (50 Soal)</button>
+        <button class="nav-btn" data-page="revision" onclick="navigateTo('revision')">7. 15-Minute Grammar Revision</button>
+        <button class="nav-btn" data-page="progress" onclick="navigateTo('progress')">8. My Progress</button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <!-- 1. DASHBOARD -->
+      <section id="page-dashboard" class="page-section active">
+        <div class="hero-card">
+          <span class="pill">UAS SURVIVAL MODE • BAHASA PENGANTAR INDONESIA</span>
+          <h1 style="margin-top:10px;">Selamat Datang di Grammar UAS Survival Camp</h1>
+          <p>
+            UAS tinggal besok dan kamu mulai dari nol? Tenang. Semua istilah dijelaskan pelan-pelan dalam bahasa Indonesia sederhana, lengkap dengan contoh dari materi kuliahmu, latihan adaptif, flashcard, simulasi 50 soal, dan ringkasan kilat 15 menit.
+          </p>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="continueLearning()">▶ Continue Learning</button>
+            <button class="btn btn-accent" onclick="navigateTo('practice')">⚡ Quick Access to Practice</button>
+            <button class="btn btn-secondary" onclick="navigateTo('mock-exam')">📝 Mulai Mock Exam (50 Soal)</button>
+            <button class="btn btn-secondary" onclick="navigateTo('revision')">⏱ 15-Minute Revision</button>
+          </div>
+        </div>
+
+        <div id="weaknessBanner" class="alert-banner" style="display:none;"></div>
+
+        <div class="stats-grid" id="dashboardStats"></div>
+
+        <div class="section-header">
+          <h2>6 Topik Utama UAS (Klik Kartu untuk Membuka Modul)</h2>
+          <p>Setiap modul memuat A. Introduction, B. Basic Concept, C. Grammar Formulas, D. When to Use It, E. Examples, F. Comparison, G. Common Mistakes, H. Examination Tips, dan I. Mini Quiz.</p>
+        </div>
+
+        <div class="topics-grid" id="dashboardTopicsGrid"></div>
+      </section>
+
+      <!-- 2. GRAMMAR BASICS -->
+      <section id="page-basics" class="page-section">
+        <div class="hero-card">
+          <span class="pill pill-success">PONDASI PEMULA (MULAI DARI SINI)</span>
+          <h1 style="margin-top:10px;">Beginner Grammar Foundation</h1>
+          <p>
+            Sebelum menghafal rumus Conditional, Passive Voice, Causative, atau Reported Speech, pahami dulu 12 istilah dasar ini. Tanpa ini, rumus grammar sering terlihat membingungkan.
+          </p>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="navigateTo('learn')">Lanjut ke 6 Modul Utama →</button>
+          </div>
+        </div>
+        <div id="basicsContainer"></div>
+      </section>
+
+      <!-- 3. LEARN GRAMMAR -->
+      <section id="page-learn" class="page-section">
+        <div class="section-header">
+          <h2>6 Modul Pembelajaran Interaktif</h2>
+          <p>Pilih topik di bawah, lalu jelajahi bagian A sampai I sesuai kebutuhan belajarmu.</p>
+        </div>
+        <div class="module-tabs" id="moduleSelectorTabs"></div>
+        <div class="sub-tabs" id="moduleSectionTabs"></div>
+        <div id="moduleContentArea"></div>
+      </section>
+
+      <!-- 4. PRACTICE CENTER -->
+      <section id="page-practice" class="page-section">
+        <div class="section-header">
+          <h2>Practice Center & Adaptive Drill</h2>
+          <p>Pilih topik dan tipe soal. Jawaban dicek otomatis setelah kamu klik <strong>Submit Answer</strong>, lengkap dengan penjelasan dan latihan tambahan jika ada soal yang salah.</p>
+        </div>
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+            <div>
+              <label for="practiceTopicSelect" style="font-weight:700;margin-right:8px;">Filter Topik:</label>
+              <select id="practiceTopicSelect" class="text-input" style="width:auto;display:inline-block;margin:0;" onchange="renderPracticeQuestion()">
+                <option value="ALL">Semua Topik (6 Topik)</option>
+                <option value="conditional">1. Conditional Sentences</option>
+                <option value="subjunctive">2. Subjunctive & Mandative</option>
+                <option value="passive">3. Passive Voice</option>
+                <option value="substitution">4. Substitution</option>
+                <option value="causative">5. Causative</option>
+                <option value="reported">6. Reported Speech</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-secondary" onclick="startWeakTopicDrill()">🎯 Latihan Topik Lemah</button>
+              <button class="btn btn-secondary" onclick="resetPracticeSession()">🔄 Reset Sesi Latihan</button>
+            </div>
+          </div>
+        </div>
+        <div id="practiceQuizBox"></div>
+      </section>
+
+      <!-- 5. FLASHCARDS -->
+      <section id="page-flashcards" class="page-section">
+        <div class="section-header">
+          <h2>Interactive Flashcards</h2>
+          <p>Klik kartu untuk membalik jawaban. Tandai <strong>Understood</strong> jika sudah hafal atau <strong>Need Practice</strong> jika perlu diulang.</p>
+        </div>
+        <div class="card">
+          <div class="btn-row" style="justify-content:space-between;align-items:center;">
+            <div class="btn-row">
+              <button class="btn btn-secondary" onclick="prevFlashcard()">← Previous</button>
+              <button class="btn btn-secondary" onclick="nextFlashcard()">Next →</button>
+              <button class="btn btn-secondary" onclick="shuffleFlashcards()">🔀 Shuffle</button>
+            </div>
+            <span id="flashcardCounter" class="pill">Kartu 1 / 1</span>
+          </div>
+
+          <div class="flashcard" id="flashcardBox" onclick="flipFlashcard()">
+            <div>
+              <span class="pill" id="flashcardCategory">Kategori</span>
+              <div class="flashcard-front" id="flashcardFront">Pertanyaan</div>
+              <div style="font-size:0.84rem;color:var(--muted);">Klik kartu untuk melihat jawaban & penjelasan</div>
+            </div>
+            <div class="flashcard-back" id="flashcardBack" style="display:none;"></div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-accent" onclick="markFlashcardStatus('understood')">✓ Understood</button>
+            <button class="btn btn-danger-soft" onclick="markFlashcardStatus('practice')">↻ Need Practice</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. MOCK EXAM -->
+      <section id="page-mock-exam" class="page-section">
+        <div class="section-header">
+          <h2>UAS Mock Exam (50 Soal • 60 Menit)</h2>
+          <p>Distribusi: Conditional (10), Subjunctive (8), Passive Voice (8), Substitution (7), Causative (8), Reported Speech (9). Kunci jawaban tidak ditampilkan selama ujian berlangsung.</p>
+        </div>
+        <div id="mockExamContainer"></div>
+      </section>
+
+      <!-- 7. QUICK REVISION -->
+      <section id="page-revision" class="page-section">
+        <div class="hero-card">
+          <span class="pill pill-warn">KEBUT SEMALAM • TARGET 15–20 MENIT</span>
+          <h1 style="margin-top:10px;">15-Minute Grammar Revision</h1>
+          <p>Ringkasan rumus inti, jebakan UAS yang paling sering muncul, kata kunci pengenal soal, bentuk V1–V2–V3 tidak beraturan penting, dan trik cepat sebelum masuk ruang ujian.</p>
+        </div>
+        <div id="revisionContainer"></div>
+      </section>
+
+      <!-- 8. MY PROGRESS -->
+      <section id="page-progress" class="page-section">
+        <div class="section-header">
+          <h2>My Progress & Adaptive Analytics</h2>
+          <p>Semua data tersimpan otomatis di browser (<code>localStorage</code>) perangkat ini.</p>
+        </div>
+        <div id="progressContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "grammar_uas_survival_camp_v1";
+
+    const DEFAULT_STATE = {
+      currentPage: "dashboard",
+      activeTopicId: "conditional",
+      activeSectionKey: "A",
+      completedLessons: [],
+      quizStats: {
+        answered: 0,
+        correct: 0,
+        byTopic: {
+          conditional: { answered: 0, correct: 0 },
+          subjunctive: { answered: 0, correct: 0 },
+          passive: { answered: 0, correct: 0 },
+          substitution: { answered: 0, correct: 0 },
+          causative: { answered: 0, correct: 0 },
+          reported: { answered: 0, correct: 0 }
+        }
+      },
+      quizHistory: [],
+      flashcardStatus: {},
+      streakDays: 1,
+      lastStudyDate: new Date().toISOString().slice(0, 10)
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          quizStats: {
+            ...structuredClone(DEFAULT_STATE.quizStats),
+            ...(parsed.quizStats || {}),
+            byTopic: {
+              ...structuredClone(DEFAULT_STATE.quizStats.byTopic),
+              ...((parsed.quizStats && parsed.quizStats.byTopic) || {})
+            }
+          }
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let appState = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    const GRAMMAR_BASICS = [
+      {
+        term: "Subject (Subjek)",
+        idExplain: "Pelaku tindakan atau pihak yang dibicarakan dalam kalimat. Biasanya terletak sebelum kata kerja (verb).",
+        enEx: "The students study hard. / Water boils at 100°C.",
+        idEx: "Para siswa belajar giat. / Air mendidih pada suhu 100°C.",
+        visual: "[Subject: The students] + [Verb: study] + [Adverb: hard]",
+        q: {
+          prompt: "Pada kalimat 'The lecturer explains the lesson.', manakah yang merupakan Subject?",
+          options: ["The lecturer", "explains", "the lesson", "yesterday"],
+          answer: "The lecturer",
+          explain: "The lecturer adalah pelaku yang melakukan tindakan menjelaskan (explains)."
+        }
+      },
+      {
+        term: "Verb (Kata Kerja)",
+        idExplain: "Kata yang menunjukkan tindakan (seperti study, write, submit) atau keadaan (seperti be: am, is, are, was, were).",
+        enEx: "She writes a report every week.",
+        idEx: "Dia menulis sebuah laporan setiap minggu.",
+        visual: "[Subject: She] + [Verb: writes] + [Object: a report]",
+        q: {
+          prompt: "Manakah kata kerja (verb) pada kalimat 'They completed the task'?",
+          options: ["They", "completed", "the", "task"],
+          answer: "completed",
+          explain: "Completed adalah kata kerja bentuk lampau (V2) yang menunjukkan tindakan menyelesaikan."
+        }
+      },
+      {
+        term: "Object (Objek)",
+        idExplain: "Pihak atau benda yang dikenai tindakan oleh subjek. Terletak setelah verb aktif (tidak semua verb punya objek).",
+        enEx: "The researcher collected the data.",
+        idEx: "Peneliti mengumpulkan data tersebut.",
+        visual: "[Subject: The researcher] + [Verb: collected] + [Object: the data]",
+        q: {
+          prompt: "Pada kalimat 'My mother repaired my laptop.', apa objeknya?",
+          options: ["My mother", "repaired", "my laptop", "yesterday"],
+          answer: "my laptop",
+          explain: "My laptop adalah benda yang dikenai tindakan perbaikan oleh subjek."
+        }
+      },
+      {
+        term: "Noun (Kata Benda)",
+        idExplain: "Kata untuk menamai orang, tempat, benda, atau konsep abstrak (misalnya student, laptop, rule, information).",
+        enEx: "The university requires important documents.",
+        idEx: "Universitas mensyaratkan dokumen-dokumen penting.",
+        visual: "Noun = nama orang/benda/konsep -> university, documents, rule",
+        q: {
+          prompt: "Kata manakah yang termasuk Noun (kata benda)?",
+          options: ["quickly", "important", "document", "submit"],
+          answer: "document",
+          explain: "Document adalah kata benda (dokumen). Important adalah adjective, submit adalah verb."
+        }
+      },
+      {
+        term: "Pronoun (Kata Ganti)",
+        idExplain: "Kata yang menggantikan noun agar tidak diulang-ulang, seperti I, you, we, they, he, she, it, me, him, her, them.",
+        enEx: "Anna is tired. She wants to rest.",
+        idEx: "Anna lelah. Dia ingin beristirahat.",
+        visual: "Anna (Noun) -> She (Subject Pronoun) -> her (Possessive/Object)",
+        q: {
+          prompt: "Kata ganti (pronoun) yang tepat untuk menggantikan 'the students' sebagai objek adalah...",
+          options: ["they", "them", "he", "it"],
+          answer: "them",
+          explain: "Them digunakan untuk menggantikan kelompok orang/benda jamak di posisi objek."
+        }
+      },
+      {
+        term: "Adjective (Kata Sifat)",
+        idExplain: "Kata yang menerangkan sifat atau keadaan noun, misalnya important, essential, careful, expensive.",
+        enEx: "It is essential that everyone arrive on time.",
+        idEx: "Sangat penting bahwa setiap orang tiba tepat waktu.",
+        visual: "[Adjective: expensive] + [Noun: shoes]",
+        q: {
+          prompt: "Pada frasa 'the cheaper shoes', kata manakah yang berfungsi sebagai adjective?",
+          options: ["the", "cheaper", "shoes", "buy"],
+          answer: "cheaper",
+          explain: "Cheaper menerangkan sifat dari kata benda shoes (sepatu yang lebih murah)."
+        }
+      },
+      {
+        term: "V1, V2, dan V3",
+        idExplain: "Tiga bentuk utama kata kerja: V1 (base/present, misal write/go), V2 (simple past, misal wrote/went), V3 (past participle, misal written/gone).",
+        enEx: "write (V1) -> wrote (V2) -> written (V3); go (V1) -> went (V2) -> gone (V3).",
+        idEx: "menulis (V1) -> menulis/lampau (V2) -> telah ditulis (V3).",
+        visual: "V1: go / clean | V2: went / cleaned | V3: gone / cleaned",
+        q: {
+          prompt: "Bentuk V2 dan V3 dari verb 'write' adalah...",
+          options: ["writed - writed", "wrote - written", "written - wrote", "writing - written"],
+          answer: "wrote - written",
+          explain: "Write adalah irregular verb: V1 = write, V2 = wrote, V3 = written."
+        }
+      },
+      {
+        term: "Past Participle (V3)",
+        idExplain: "Bentuk kata kerja ke-3 (V3). Dipakai pada Passive Voice (be + V3), Perfect tense (have/had + V3), dan Causative object + V3.",
+        enEx: "The report was written yesterday. / I had my laptop repaired.",
+        idEx: "Laporan itu ditulis kemarin. / Saya meminta laptop saya diperbaiki.",
+        visual: "Past Participle = V3 (written, repaired, stolen, reviewed)",
+        q: {
+          prompt: "Past participle (V3) dari kata kerja 'steal' adalah...",
+          options: ["stole", "stolen", "stealing", "stealed"],
+          answer: "stolen",
+          explain: "Steal (V1) -> stole (V2) -> stolen (V3 / past participle)."
+        }
+      },
+      {
+        term: "Infinitive & Base Verb",
+        idExplain: "Base verb adalah bentuk dasar verb tanpa -s, -ed, atau -ing (misal revise, study). To-infinitive adalah 'to + base verb' (misal to revise, to help).",
+        enEx: "Base verb: revise | To-infinitive: to revise.",
+        idEx: "Bentuk dasar: merevisi | To-infinitive: untuk merevisi.",
+        visual: "Base verb = study | To-infinitive = to study",
+        q: {
+          prompt: "Manakah yang merupakan bentuk to-infinitive?",
+          options: ["studying", "studied", "to study", "studies"],
+          answer: "to study",
+          explain: "To-infinitive berpola 'to + base verb', yaitu 'to study'."
+        }
+      },
+      {
+        term: "Clause (Klausa)",
+        idExplain: "Kelompok kata yang memiliki minimal satu Subject dan satu Verb. Kalimat bisa terdiri dari satu atau dua clause (seperti if-clause dan main clause).",
+        enEx: "If it rains tomorrow, we will stay at home.",
+        idEx: "Jika besok hujan, kami akan tinggal di rumah.",
+        visual: "[If-clause: If it rains tomorrow] + [Main clause: we will stay at home]",
+        q: {
+          prompt: "Apa syarat utama terbentuknya sebuah clause?",
+          options: ["Hanya terdiri dari satu kata sifat", "Memiliki Subject dan Verb", "Selalu diawali kata because", "Tidak boleh punya kata kerja"],
+          answer: "Memiliki Subject dan Verb",
+          explain: "Sebuah clause selalu memiliki subjek dan kata kerja."
+        }
+      },
+      {
+        term: "Tense (Bentuk Waktu Kata Kerja)",
+        idExplain: "Perubahan bentuk verb untuk menunjukkan waktu kejadian (sekarang/present, lampau/past, atau akan datang/future) dan aspek.",
+        enEx: "Present: She works. | Past: She worked. | Future: She will work.",
+        idEx: "Kini: Dia bekerja. | Lampau: Dia bekerja (dulu). | Akan datang: Dia akan bekerja.",
+        visual: "Present (kini/rutin) | Past (lampau) | Future (akan datang)",
+        q: {
+          prompt: "Kalimat 'He worked at a university last year' menggunakan tense...",
+          options: ["Simple present", "Simple past", "Future with will", "Present continuous"],
+          answer: "Simple past",
+          explain: "Kata kerja 'worked' dan keterangan 'last year' menunjukkan waktu lampau (simple past)."
+        }
+      },
+      {
+        term: "Singular & Plural (Tunggal & Jamak)",
+        idExplain: "Singular berarti satu (misal student, book, laptop). Plural berarti lebih dari satu (biasanya ditambah -s/-es, misal students, books, atau bentuk tak beraturan seperti children).",
+        enEx: "Singular: one book / this shoe | Plural: two books / these shoes.",
+        idEx: "Tunggal: satu buku / sepatu ini | Jamak: dua buku / sepatu-sepatu ini.",
+        visual: "Singular (1) -> student, one | Plural (>1) -> students, ones",
+        q: {
+          prompt: "Bentuk plural yang tepat untuk 'this shoe' adalah...",
+          options: ["this shoes", "these shoe", "these shoes", "those shoe"],
+          answer: "these shoes",
+          explain: "Untuk bentuk jamak (lebih dari satu), 'this' berubah menjadi 'these' dan 'shoe' menjadi 'shoes'."
+        }
+      }
+    ];
+
+    const TOPICS = [
+      {
+        id: "conditional",
+        number: 1,
+        title: "Conditional Sentences",
+        shortDesc: "Kalimat pengandaian: Zero, First, Second, Third, dan Mixed Conditional beserta penanda waktu dan konjungsinya.",
+        intro: "Conditional sentences (kalimat pengandaian) menyatakan hubungan antara syarat (condition, biasanya di if-clause) dan hasil/akibat (result, di main clause). Dalam materi UAS ini, kamu mempelajari Zero, First, Second, Third, dan Mixed Conditional.",
+        basicConcept: "Bayangkan dua bagian kalimat: bagian syarat ('Kalau ...') dan bagian hasil ('... maka ...'). Untuk menjawab soal UAS dengan cepat, perhatikan dua hal: (1) tense/pola verb di kedua klausa, dan (2) konteks waktu/fakta (fakta umum, kemungkinan masa depan, khayalan masa kini, atau penyesalan masa lalu).",
+        formulas: [
+          { name: "Zero Conditional", pattern: "If + simple present, simple present", note: "Fakta umum, kebenaran ilmiah, kebiasaan/hasil tetap." },
+          { name: "First Conditional", pattern: "If + simple present, will / modal (may, might, can) + base verb", note: "Syarat realistis/mungkin terjadi di masa depan dan hasilnya." },
+          { name: "Second Conditional", pattern: "If + simple past, would + base verb", note: "Situasi hipotetis/khayalan/tidak mungkin di masa kini atau masa depan. (Were sering dipakai untuk semua subjek, misal If I were you)." },
+          { name: "Third Conditional", pattern: "If + past perfect (had + V3), would have + past participle (V3)", note: "Pengandaian masa lalu yang tidak terjadi (penyesalan/refleksi masa lalu)." },
+          { name: "Mixed Conditionals", pattern: "Past condition + present result (If + had + V3, would + base verb) ATAU Present condition + past result (If + simple past/were, would have + V3)", note: "Menggabungkan referensi waktu yang berbeda antara syarat dan hasil." }
+        ],
+        whenToUse: [
+          "Gunakan Zero Conditional untuk fakta ilmiah, aturan umum, atau reaksi yang selalu sama (contoh: air mendidih pada 100°C).",
+          "Gunakan First Conditional untuk rencana atau kemungkinan nyata di masa depan (contoh: jika besok hujan, kami tinggal di rumah).",
+          "Gunakan Second Conditional untuk berandai-andai tentang kondisi kini/masa depan yang tidak nyata (contoh: seandainya saya punya banyak waktu).",
+          "Gunakan Third Conditional untuk membahas kejadian masa lalu yang sudah lewat dan tidak bisa diubah (contoh: seandainya saya belajar lebih giat).",
+          "Gunakan Mixed Conditional ketika waktu syarat dan waktu hasilnya berbeda (contoh: keputusan di masa lalu berdampak pada kondisi sekarang, atau sifat sekarang memengaruhi kejadian kemarin)."
+        ],
+        examples: [
+          { en: "If water reaches 100°C at standard atmospheric pressure, it boils.", id: "Jika air mencapai 100°C pada tekanan atmosfer standar, air mendidih. (Zero)" },
+          { en: "If students practice regularly, they develop their skills.", id: "Jika siswa berlatih secara rutin, mereka mengembangkan keterampilannya. (Zero)" },
+          { en: "If I finish the assignment tonight, I will submit it tomorrow.", id: "Jika saya menyelesaikan tugas malam ini, saya akan mengumpulkannya besok. (First)" },
+          { en: "If students prepare carefully, they may perform better in the examination.", id: "Jika siswa mempersiapkan diri dengan cermat, mereka mungkin tampil lebih baik dalam ujian. (First)" },
+          { en: "If I had more time, I would learn another language.", id: "Seandainya saya punya lebih banyak waktu, saya akan mempelajari bahasa lain. (Second)" },
+          { en: "If I were the lecturer, I would provide more opportunities for discussion.", id: "Seandainya saya dosennya, saya akan memberikan lebih banyak kesempatan berdiskusi. (Second)" },
+          { en: "If I had studied harder, I would have passed the examination.", id: "Seandainya saya belajar lebih giat, saya pasti sudah lulus ujian. (Third)" },
+          { en: "If I had studied medicine, I would be a doctor now.", id: "Seandainya dulu saya belajar kedokteran, saya akan menjadi dokter sekarang. (Mixed: lampau -> kini)" },
+          { en: "If I were more organized, I would not have missed the deadline yesterday.", id: "Seandainya saya lebih terorganisir, saya tidak akan melewatkan tenggat waktu kemarin. (Mixed: kini -> lampau)" },
+          { en: "Unless you study, you may not pass. / You can participate provided that you register in advance.", id: "Kecuali kamu belajar, kamu mungkin tidak lulus. / Kamu dapat berpartisipasi asalkan mendaftar lebih awal." }
+        ],
+        comparisonHeaders: ["Tipe", "Pola If-Clause", "Pola Main Clause", "Acuan Waktu & Makna"],
+        comparisonRows: [
+          ["Zero", "Simple present", "Simple present", "Fakta umum / kebenaran / kebiasaan tetap"],
+          ["First", "Simple present", "will / may / might / can + base verb", "Kemungkinan realistis di masa depan"],
+          ["Second", "Simple past (atau were)", "would + base verb", "Khayalan / hipotetis masa kini atau masa depan"],
+          ["Third", "Past perfect (had + V3)", "would have + V3", "Pengandaian / penyesalan di masa lalu"],
+          ["Mixed", "Past perfect (had + V3) ATAU Simple past", "would + verb (kini) ATAU would have + V3 (lampau)", "Kombinasi waktu berbeda antara syarat dan hasil"]
+        ],
+        mistakes: [
+          { wrong: "If she will arrive early, we will start the meeting.", right: "If she arrives early, we will start the meeting.", why: "Jangan memakai 'will' di dalam if-clause pada First Conditional standar; gunakan simple present (arrives)." },
+          { wrong: "If I would have studied harder, I would have passed.", right: "If I had studied harder, I would have passed.", why: "Hindari memakai 'would have' di kedua klausa tanpa alasan tepat; if-clause Third Conditional memakai 'had + V3'." },
+          { wrong: "Mengira 'If I had money' berarti masa lalu.", right: "If I had money, I would buy a laptop. (makna sekarang/khayalan)", why: "Bentuk lampau di Second Conditional umumnya menyatakan makna hipotetis kini/masa depan, bukan waktu lampau." },
+          { wrong: "Mengira semua kalimat syarat harus memakai 'if'.", right: "Unless you study, you may not pass.", why: "Kata seperti 'unless', 'provided that', dan 'as long as' juga dapat memperkenalkan syarat." }
+        ],
+        examTips: [
+          "Cek kata keterangan waktu: jika ada 'now' di hasil sementara syaratnya 'had + V3', curigai Mixed Conditional (past -> present).",
+          "Jika ada 'yesterday' di hasil sementara syaratnya 'were / simple past', curigai Mixed Conditional (present -> past).",
+          "Jika melihat 'had + V3' di if-clause dan 'now/today' di hasil, jangan otomatis memilih 'would have + V3' tanpa mengecek konteks waktu hasil.",
+          "Ingat bahwa 'when' kadang bisa menggantikan 'if' pada Zero Conditional untuk hasil yang selalu terjadi (When ice melts, it becomes liquid water)."
+        ],
+        quiz: [
+          {
+            type: "Multiple Choice",
+            prompt: "If water reaches 100°C at standard atmospheric pressure, it _____.",
+            options: ["boils", "will boil", "boiled", "would boil"],
+            answer: "boils",
+            explain: "Ini adalah fakta ilmiah (Zero Conditional: If + simple present, simple present). Subjek 'it' memakai 'boils'."
+          },
+          {
+            type: "Identify the Conditional Type",
+            prompt: "Tipe conditional manakah kalimat: 'If I had studied medicine, I would be a doctor now.'?",
+            options: ["Zero Conditional", "First Conditional", "Third Conditional", "Mixed Conditional"],
+            answer: "Mixed Conditional",
+            explain: "Syaratnya lampau (had studied) dan hasilnya masa kini (would be ... now), sehingga ini Mixed Conditional."
+          },
+          {
+            type: "Fill in the Blanks",
+            prompt: "Lengkapi: 'If I had studied harder, I _____ the examination.' (Third Conditional)",
+            options: ["would pass", "would have passed", "will pass", "pass"],
+            answer: "would have passed",
+            explain: "Third Conditional berpola 'If + past perfect (had studied), would have + V3 (would have passed)'."
+          },
+          {
+            type: "Error Identification",
+            prompt: "Manakah kalimat yang salah menurut materi Conditional Sentences?",
+            options: [
+              "If she arrives early, we will start the meeting.",
+              "If she will arrive early, we will start the meeting.",
+              "Unless you study, you may not pass.",
+              "If I were the lecturer, I would provide more discussion."
+            ],
+            answer: "If she will arrive early, we will start the meeting.",
+            explain: "Dalam First Conditional standar, if-clause memakai simple present ('arrives'), bukan 'will arrive'."
+          }
+        ]
+      },
+      {
+        id: "subjunctive",
+        number: 2,
+        title: "Subjunctive & Mandative Constructions",
+        shortDesc: "Mandative subjunctive (base verb tanpa -s), mandative should, pemicu wajib/rekomendasi, serta konstruksi wish.",
+        intro: "Subjunctive berkaitan dengan bentuk kalimat untuk menyatakan harapan, situasi hipotetis, rekomendasi, tuntutan, atau keharusan. Mandative merujuk pada makna keharusan, tuntutan, rekomendasi, atau instruksi—sering muncul dalam tulisan akademik, aturan, dan kebijakan.",
+        basicConcept: "Pada mandative subjunctive, setelah kata pemicu + 'that' + subjek, kata kerjanya tetap memakai BASE VERB (bentuk dasar tanpa -s/-es meskipun subjeknya tunggal, dan menggunakan 'be' untuk to-be). Sementara itu, 'wish' memiliki aturan sendiri sesuai waktu harapan atau penyesalannya.",
+        formulas: [
+          { name: "Mandative Subjunctive (that-clause)", pattern: "Main clause + that + subject + base verb (tanpa -s; to-be = be)", note: "Contoh: The lecturer recommended that every student revise the essay." },
+          { name: "Mandative Should", pattern: "Main clause + that + subject + should + base verb", note: "Alternatif yang sering muncul dalam British English: It is essential that the documents should be submitted." },
+          { name: "Wish: Present / Future Unreal", pattern: "Subject + wish(es) + (that) + subject + simple past / were", note: "Menyatakan kondisi kini/masa depan yang tidak nyata: I wish I knew the answer. / She wishes she were more confident." },
+          { name: "Wish: Past Regret", pattern: "Subject + wish(es) + (that) + subject + past perfect (had + V3)", note: "Menyatakan penyesalan atas masa lalu: I wish I had studied harder." },
+          { name: "Wish: Desired Change", pattern: "Subject + wish(es) + (that) + subject + would + base verb", note: "Menyatakan keinginan perubahan perilaku/situasi: I wish he would stop interrupting." }
+        ],
+        whenToUse: [
+          "Gunakan mandative subjunctive atau mandative should setelah kata kerja rekomendasi, tuntutan, keharusan, atau kata sifat evaluatif.",
+          "Perhatikan 'suggest': dapat diikuti that-clause ('suggest that we revise') atau -ing ('suggest revising'), tetapi TIDAK lazim diikuti objek + to-infinitive ('X suggested me to revise'). Bandingkan dengan 'advise' yang bisa memakai 'advised me to revise'.",
+          "Gunakan 'wish + simple past/were' untuk berandai-andai di masa kini/mendatang, 'wish + had V3' untuk menyesali masa lalu, dan 'wish + would + verb' untuk menginginkan perubahan."
+        ],
+        examples: [
+          { en: "The lecturer recommended that every student revise the essay.", id: "Dosen menyarankan agar setiap siswa merevisi esai tersebut." },
+          { en: "The committee insisted that the proposal be reviewed.", id: "Komite menegaskan agar proposal tersebut ditinjau." },
+          { en: "The university requires that each applicant submit the required documents.", id: "Universitas mensyaratkan agar setiap pelamar menyerahkan dokumen yang diperlukan." },
+          { en: "It is essential that every participant be present.", id: "Sangat penting bahwa setiap peserta hadir." },
+          { en: "The lecturer suggested revising the draft. / She suggested that I revise the draft.", id: "Dosen menyarankan untuk merevisi draf. / Dia menyarankan agar saya merevisi draf." },
+          { en: "I wish I knew the answer. / She wishes she were more confident.", id: "Saya berharap saya tahu jawabannya. / Dia berharap dia lebih percaya diri." },
+          { en: "I wish I had studied harder. / They wish they had accepted the offer.", id: "Saya berharap saya dulu belajar lebih giat. / Mereka berharap mereka dulu menerima tawaran itu." },
+          { en: "I wish he would stop interrupting.", id: "Saya berharap dia mau berhenti menyela." }
+        ],
+        comparisonHeaders: ["Jenis / Kategori", "Pemicu / Pola", "Contoh Kalimat", "Catatan Penting"],
+        comparisonRows: [
+          ["Recommendation verbs", "suggest, recommend, propose", "I recommend that she attend the workshop.", "Suggest bisa + that-clause atau + -ing; hindari 'suggest someone to + V1'."],
+          ["Demand verbs", "demand, insist, request", "They demanded that the rule be reconsidered.", "Gunakan base verb / be, bukan 'was' atau 'is'."],
+          ["Requirement verbs", "require, stipulate", "The policy requires that every student complete the form.", "Meski 'every student' tunggal, verb tetap 'complete' (tanpa -s)."],
+          ["Evaluative adjectives", "essential, important, necessary", "It is important that everyone arrive on time.", "Gunakan 'arrive' atau 'be', bukan 'arrives' atau 'is'."],
+          ["Requirement nouns", "recommendation, requirement, demand", "The recommendation is that the policy be revised.", "Setelah 'that', tetap memakai pola mandative."],
+          ["Wish constructions", "wish + past/were / had V3 / would V1", "I wish I had studied harder.", "Disesuaikan dengan waktu: kini (past/were), lampau (had V3), perubahan (would + V1)."]
+        ],
+        mistakes: [
+          { wrong: "The lecturer suggested that he revises the essay.", right: "The lecturer suggested that he revise the essay.", why: "Mandative subjunctive memakai base verb ('revise'), bukan bentuk -s ('revises')." },
+          { wrong: "It is essential that she is present.", right: "It is essential that she be present.", why: "Bentuk subjunctive dari 'be' adalah 'be', bukan 'is' atau 'was'." },
+          { wrong: "She suggested me to study harder.", right: "She suggested that I study harder.", why: "Suggest tidak lazim memakai pola 'object + to-infinitive' dalam standar materi ini." },
+          { wrong: "I wish I know the answer.", right: "I wish I knew the answer.", why: "Harapan yang tidak nyata pada masa kini memakai simple past ('knew'), bukan present ('know')." }
+        ],
+        examTips: [
+          "Begitu melihat kata seperti 'recommend', 'suggest', 'insist', 'demand', 'require', 'essential', 'important', atau 'necessary' diikuti 'that + subjek', langsung cek apakah verb-nya base verb / 'be'.",
+          "Bandingkan Indicative (fakta rutin: 'The student submits...') vs Mandative (keharusan/syarat: 'requires that the student submit...').",
+          "Untuk soal 'wish', perhatikan petunjuk waktu: jika menyesali kejadian yang sudah lewat, pilih 'had + V3'."
+        ],
+        quiz: [
+          {
+            type: "Multiple Choice",
+            prompt: "The lecturer recommended that he _____ the article again.",
+            options: ["reads", "read", "reading", "has read"],
+            answer: "read",
+            explain: "Setelah 'recommended that + subject', gunakan base verb ('read', tanpa -s)."
+          },
+          {
+            type: "Multiple Choice",
+            prompt: "It is important that every student _____ present.",
+            options: ["is", "was", "be", "being"],
+            answer: "be",
+            explain: "Dalam mandative subjunctive, bentuk dasar 'be' dipakai meskipun subjeknya 'every student'."
+          },
+          {
+            type: "Error Identification",
+            prompt: "Kalimat manakah yang TIDAK tepat menurut materi Subjunctive & Mandative?",
+            options: [
+              "She suggested that I study harder.",
+              "She advised me to revise the draft.",
+              "She suggested me to revise the draft.",
+              "They demanded that the rule be reconsidered."
+            ],
+            answer: "She suggested me to revise the draft.",
+            explain: "Suggest tidak menggunakan pola 'object + to-infinitive' seperti 'suggested me to revise'."
+          },
+          {
+            type: "Fill in the Blanks",
+            prompt: "I wish I _____ more time to prepare. (menyatakan kondisi sekarang yang tidak sesuai harapan)",
+            options: ["have", "had", "will have", "having"],
+            answer: "had",
+            explain: "Untuk situasi masa kini yang tidak sesuai kenyataan setelah 'wish', gunakan simple past ('had')."
+          }
+        ]
+      },
+      {
+        id: "passive",
+        number: 3,
+        title: "Passive Voice",
+        shortDesc: "Kalimat pasif: rumus be + V3 lintas tense, langkah transformasi, dua objek, by-phrase, dan penulisan akademik.",
+        intro: "Passive voice (kalimat pasif) adalah konstruksi ketika subjek kalimat adalah pihak atau benda yang dikenai tindakan (bukan yang melakukan tindakan). Bentuk ini sering dipakai dalam laporan ilmiah, tulisan akademik, berita, atau saat pelaku tidak penting/tidak diketahui.",
+        basicConcept: "Rumus inti Passive Voice selalu: Subject + bentuk 'be' yang sesuai + Past Participle (V3). Tense kalimat tidak berubah saat diubah dari aktif ke pasif—yang berubah adalah bentuk 'be'-nya, dan verb utama selalu menjadi V3. Selain itu, verb intransitif (seperti 'happen') tidak lazim dijadikan kalimat pasif standar.",
+        formulas: [
+          { name: "Rumus Dasar Passive", pattern: "Subject (penerima tindakan) + appropriate form of BE + Past Participle (V3) (+ by agent)", note: "Pastikan 'be' menyesuaikan tense dan jumlah subjek (is/am/are, was/were, being, been, be)." },
+          { name: "Simple Present & Simple Past Passive", pattern: "Present: is/am/are + V3 | Past: was/were + V3", note: "The topic is explained by the lecturer. / The data were collected by the researcher." },
+          { name: "Continuous Passive", pattern: "Present Cont.: is/am/are + being + V3 | Past Cont.: was/were + being + V3", note: "The report is being reviewed. / The road was being repaired." },
+          { name: "Perfect Passive", pattern: "Present Perf.: have/has + been + V3 | Past Perf.: had + been + V3", note: "The project has been completed. / The experiment had been finished." },
+          { name: "Future & Modal Passive", pattern: "Future: will + be + V3 | Modal: modal (must/can/may...) + be + V3", note: "The results will be published. / The rules must be followed." }
+        ],
+        whenToUse: [
+          "Gunakan passive voice untuk menonjolkan hasil, proses, atau benda yang dikenai tindakan (misalnya dalam metode/hasil penelitian).",
+          "Hilangkan frasa 'by + pelaku' jika pelaku tidak diketahui, sudah jelas, atau tidak relevan (My bicycle was stolen. / The meeting has been postponed.).",
+          "Pada kalimat dengan dua objek (seperti give, send, offer, teach, show), salah satu objek bisa menjadi subjek kalimat pasif: 'The students were given an assignment.' atau 'An assignment was given to the students.'",
+          "Dalam penulisan akademik, pilih aktif atau pasif demi kejelasan dan penekanan—jangan memaksakan pasif secara mekanis bila kalimat aktif lebih jelas menyatakan tanggung jawab."
+        ],
+        examples: [
+          { en: "Active: The lecturer explains the topic. -> Passive: The topic is explained by the lecturer.", id: "Aktif: Dosen menjelaskan topik itu. -> Pasif: Topik itu dijelaskan oleh dosen." },
+          { en: "Active: The researcher collected the data. -> Passive: The data were collected by the researcher.", id: "Aktif: Peneliti mengumpulkan data. -> Pasif: Data dikumpulkan oleh peneliti." },
+          { en: "Active: They are reviewing the report. -> Passive: The report is being reviewed.", id: "Aktif: Mereka sedang meninjau laporan. -> Pasif: Laporan sedang ditinjau." },
+          { en: "Active: They were repairing the road. -> Passive: The road was being repaired.", id: "Aktif: Mereka sedang memperbaiki jalan. -> Pasif: Jalan sedang diperbaiki." },
+          { en: "Active: They have completed the project. -> Passive: The project has been completed.", id: "Aktif: Mereka telah menyelesaikan proyek. -> Pasif: Proyek telah selesai dikerjakan." },
+          { en: "Active: They had finished the experiment. -> Passive: The experiment had been finished.", id: "Aktif: Mereka telah menyelesaikan eksperimen. -> Pasif: Eksperimen telah diselesaikan." },
+          { en: "Active: They will publish the results. -> Passive: The results will be published.", id: "Aktif: Mereka akan menerbitkan hasil. -> Pasif: Hasil akan diterbitkan." },
+          { en: "Active: They must follow the rules. -> Passive: The rules must be followed.", id: "Aktif: Mereka harus mengikuti aturan. -> Pasif: Aturan harus diikuti." },
+          { en: "The students were given an assignment. / An assignment was given to the students.", id: "Para siswa diberi sebuah tugas. / Sebuah tugas diberikan kepada para siswa." }
+        ],
+        comparisonHeaders: ["Tense / Konstruksi", "Active Voice", "Passive Voice"],
+        comparisonRows: [
+          ["Simple present", "The lecturer explains the topic.", "The topic is explained by the lecturer."],
+          ["Simple past", "The researcher collected the data.", "The data were collected by the researcher."],
+          ["Present continuous", "They are reviewing the report.", "The report is being reviewed."],
+          ["Past continuous", "They were repairing the road.", "The road was being repaired."],
+          ["Present perfect", "They have completed the project.", "The project has been completed."],
+          ["Past perfect", "They had finished the experiment.", "The experiment had been finished."],
+          ["Future with will", "They will publish the results.", "The results will be published."],
+          ["Modal construction", "They must follow the rules.", "The rules must be followed."]
+        ],
+        mistakes: [
+          { wrong: "The report was write yesterday.", right: "The report was written yesterday.", why: "Setelah 'be' harus memakai Past Participle (V3: written), bukan V1 (write)." },
+          { wrong: "The room cleaned every day.", right: "The room is cleaned every day.", why: "Kalimat pasif membutuhkan bentuk 'be' ('is' untuk simple present singular)." },
+          { wrong: "The results have published.", right: "The results have been published.", why: "Present perfect passive memerlukan 'have/has + been + V3'." },
+          { wrong: "The task was completed by they.", right: "The task was completed by them.", why: "Setelah preposisi 'by', gunakan object pronoun ('them'), bukan subject pronoun ('they')." },
+          { wrong: "The accident was happened yesterday.", right: "The accident happened yesterday.", why: "'Happen' bersifat intransitif (tidak berobjek), sehingga tidak lazim dibuat kalimat pasif standar." }
+        ],
+        examTips: [
+          "Langkah 4 tahap mengubah aktif ke pasif: (1) cari objek kalimat aktif, (2) pindahkan ke posisi subjek, (3) pasang 'be' sesuai tense + V3, (4) tambahkan 'by + pelaku' jika perlu.",
+          "Periksa apakah kata kerjanya transitif. Jika ada kata seperti 'happen' dan ada opsi 'tidak bisa dipasifkan secara lazim', teliti kembali!",
+          "Perhatikan kesesuaian jumlah pada 'be': 'The data were collected...' (jamak) vs 'The report was written...' (tunggal)."
+        ],
+        quiz: [
+          {
+            type: "Sentence Transformation",
+            prompt: "Ubah ke bentuk pasif: 'The university will announce the results.'",
+            options: [
+              "The results will be announced by the university.",
+              "The results are announced by the university.",
+              "The results were announced by the university.",
+              "The results will announce by the university."
+            ],
+            answer: "The results will be announced by the university.",
+            explain: "Future with will dalam bentuk pasif berpola 'will + be + V3' (will be announced)."
+          },
+          {
+            type: "Multiple Choice",
+            prompt: "Active: 'They are analyzing the data.' -> Passive: 'The data _____ by the researchers.'",
+            options: ["are analyzed", "are being analyzed", "were analyzed", "have been analyzed"],
+            answer: "are being analyzed",
+            explain: "Present continuous ('are analyzing') menjadi 'are being + V3' ('are being analyzed')."
+          },
+          {
+            type: "Error Identification",
+            prompt: "Manakah kalimat yang salah secara tata bahasa?",
+            options: [
+              "My bicycle was stolen.",
+              "The task was completed by them.",
+              "The accident was happened yesterday.",
+              "The rules must be followed."
+            ],
+            answer: "The accident was happened yesterday.",
+            explain: "'Happen' adalah verb intransitif sehingga tidak biasa digunakan dalam bentuk pasif 'was happened'."
+          },
+          {
+            type: "True or False",
+            prompt: "Benar atau Salah: Kalimat aktif 'The lecturer gave the students an assignment' dapat diubah menjadi dua bentuk pasif.",
+            options: ["True (Benar)", "False (Salah)"],
+            answer: "True (Benar)",
+            explain: "Benar. Karena memiliki dua objek, bisa menjadi 'The students were given an assignment' atau 'An assignment was given to the students'."
+          }
+        ]
+      },
+      {
+        id: "substitution",
+        number: 4,
+        title: "Substitution",
+        shortDesc: "Penggantian kata/frasa/klausa untuk menghindari pengulangan: one/ones, do/does/did, serta so/not.",
+        intro: "Substitution (penyulihan/penggantian) adalah cara mengganti suatu unsur bahasa dengan kata pengganti agar tidak terjadi pengulangan kata yang sama terus-menerus, sehingga kalimat lebih ringkas dan padu (cohesive).",
+        basicConcept: "Berbeda dari repetition (mengulang kata yang sama) dan ellipsis (menghilangkan kata tanpa menggantinya dengan kata lain), substitution memakai kata pengganti yang tampak di kalimat. Menurut kerangka Halliday & Hasan (1976), substitution dibagi menjadi nominal, verbal, dan clausal.",
+        formulas: [
+          { name: "Nominal Substitution (one / ones)", pattern: "one (untuk singular countable noun) | ones (untuk plural countable noun)", note: "Tidak lazim menggantikan uncountable noun (seperti water atau information) dengan one/ones." },
+          { name: "Verbal Substitution (do / does / did)", pattern: "does (present, orang ke-3 tunggal) | do (present, subjek lain) | did (past)", note: "Menggantikan verb phrase yang sudah disebut sebelumnya agar tidak diulang." },
+          { name: "Clausal Substitution (so / not)", pattern: "verb (think, believe, hope, suppose, expect) + so (positif) / not (negatif)", note: "Menggantikan seluruh proposisi/klausa yang dimaksud." }
+        ],
+        whenToUse: [
+          "Gunakan 'one' untuk mengganti kata benda tunggal yang dapat dihitung (singular countable noun), misalnya 'a pen' -> 'one'.",
+          "Gunakan 'ones' untuk mengganti kata benda jamak yang dapat dihitung (plural countable noun), misalnya 'these shoes' -> 'the cheaper ones'.",
+          "Gunakan 'do / does / did' untuk menggantikan frasa kerja yang sudah muncul sebelumnya (misal 'She works harder than I do.').",
+          "Gunakan 'so' atau 'not' setelah kata kerja seperti think, believe, hope, suppose, expect untuk mewakili isi pernyataan/klausa.",
+          "Dalam tulisan akademik, gunakan substitution secara wajar—jika pengulangan justru memperjelas istilah atau menghindari ambigu, ulangi kata secara jelas."
+        ],
+        examples: [
+          { en: "Repetition: I need a pen. Do you have a pen? -> Substitution: I need a pen. Do you have one?", id: "Pengulangan: Saya butuh pulpen. Apakah kamu punya pulpen? -> Penyulihan: Saya butuh pulpen. Apakah kamu punya satu?" },
+          { en: "These shoes are expensive. I prefer the cheaper ones.", id: "Sepatu-sepatu ini mahal. Saya lebih suka yang lebih murah." },
+          { en: "Some students chose the printed materials, while others chose the digital ones.", id: "Beberapa siswa memilih materi cetak, sementara yang lain memilih yang digital." },
+          { en: "She works harder than I do.", id: "Dia bekerja lebih keras daripada saya." },
+          { en: "He promised to finish the task, and he did.", id: "Dia berjanji menyelesaikan tugas itu, dan dia melakukannya." },
+          { en: "I enjoy reading, and my sister does, too.", id: "Saya suka membaca, dan adik perempuan saya juga begitu." },
+          { en: "A: Will the lecturer attend the meeting? B: I think so. / B: I hope not.", id: "A: Apakah dosen akan menghadiri rapat? B: Saya kira begitu. / B: Saya harap tidak." }
+        ],
+        comparisonHeaders: ["Jenis Substitution", "Bentuk Pengganti", "Fungsi / Konteks", "Contoh"],
+        comparisonRows: [
+          ["Nominal (singular)", "one", "Mengganti singular countable noun", "I need a pen. Do you have one?"],
+          ["Nominal (plural)", "ones", "Mengganti plural countable noun", "These chairs are uncomfortable. I prefer the softer ones."],
+          ["Verbal (present 3rd sg.)", "does", "Mengganti verb phrase (present, he/she/it/singular)", "She studies more than he does."],
+          ["Verbal (present lainnya)", "do", "Mengganti verb phrase (present, I/you/we/they/plural)", "She speaks English more fluently than I do."],
+          ["Verbal (past)", "did", "Mengganti verb phrase lampau", "He promised to help, and he did."],
+          ["Clausal (positif)", "so", "Mengganti klausa/proposisi positif setelah think/hope/dll.", "A: Will they come? B: I think so."],
+          ["Clausal (negatif)", "not", "Mengganti klausa/proposisi negatif", "A: Is the task impossible? B: I hope not."]
+        ],
+        mistakes: [
+          { wrong: "I prefer the red one shoes.", right: "I prefer the red shoes.", why: "'One' tidak diletakkan di depan noun dalam pola seperti ini." },
+          { wrong: "She works harder than I does.", right: "She works harder than I do.", why: "Bentuk verbal substitution harus sesuai dengan subjeknya ('I' memakai 'do', bukan 'does')." },
+          { wrong: "I think it so.", right: "I think so.", why: "'So' sudah menggantikan proposisi, jadi tidak perlu ditambah 'it'." },
+          { wrong: "I hope no.", right: "I hope not.", why: "Untuk mengganti klausa negatif setelah 'hope', gunakan 'not', bukan 'no'." },
+          { wrong: "I need some information. Do you have one?", right: "I need some information. Do you have any?", why: "'Information' adalah uncountable noun, tidak diganti dengan 'one'." }
+        ],
+        examTips: [
+          "Cek apakah kata yang diganti tunggal ('one') atau jamak ('ones'), dan pastikan benda tersebut countable (bukan uncountable seperti 'water' atau 'information').",
+          "Untuk verbal substitution, lihat subjek dan waktunya: 'I ... do', 'he/she ... does', lampau -> 'did'.",
+          "Untuk jawaban singkat setelah 'think / believe / hope / expect', pilih 'so' (positif) atau 'not' (negatif)."
+        ],
+        quiz: [
+          {
+            type: "Fill in the Blanks",
+            prompt: "These chairs are uncomfortable. I prefer the softer _____.",
+            options: ["one", "ones", "do", "so"],
+            answer: "ones",
+            explain: "'Chairs' berbentuk jamak (plural countable), sehingga penggantinya adalah 'ones'."
+          },
+          {
+            type: "Multiple Choice",
+            prompt: "She speaks English more fluently than I _____.",
+            options: ["does", "do", "did", "am"],
+            answer: "do",
+            explain: "Kalimat dalam simple present dengan subjek 'I', sehingga verbal substitution yang tepat adalah 'do'."
+          },
+          {
+            type: "Error Identification",
+            prompt: "Kalimat manakah yang salah?",
+            options: [
+              "I hope not.",
+              "I think so.",
+              "I hope no.",
+              "He promised to help, and he did."
+            ],
+            answer: "I hope no.",
+            explain: "Bentuk yang tepat adalah 'I hope not', bukan 'I hope no'."
+          },
+          {
+            type: "Match the Grammar Formula",
+            prompt: "Pasangan yang tepat untuk menggantikan singular countable noun 'a notebook' adalah...",
+            options: ["one", "ones", "did", "not"],
+            answer: "one",
+            explain: "'A notebook' adalah singular countable noun, sehingga diganti dengan 'one'."
+          }
+        ]
+      },
+      {
+        id: "causative",
+        number: 5,
+        title: "Causative",
+        shortDesc: "Kalimat kausatif: have, get, make, let, serta have/get + object + past participle (V3) dan jebakan pasifnya.",
+        intro: "Causative constructions digunakan ketika seseorang menyebabkan, mengatur, meminta, membujuk, mengizinkan, atau memaksa orang lain melakukan suatu tindakan, atau ketika seseorang mengatur agar suatu tindakan dilakukan terhadap suatu benda/dirinya.",
+        basicConcept: "Kunci utama Causative adalah memperhatikan kata kerja kausatifnya (have, get, make, let) dan apakah setelahnya diikuti ORANG (pelaku aktif) atau BENDA/OBJEK (penerima tindakan/V3), serta apakah memakai 'to' atau tanpa 'to'.",
+        formulas: [
+          { name: "Have + Person + Base Verb", pattern: "Subject + have (sesuai tense) + person + base verb (V1)", note: "Menyatakan pengaturan/arahan agar seseorang melakukan sesuatu: I had the technician check my laptop." },
+          { name: "Get + Person + To-Infinitive", pattern: "Subject + get (sesuai tense) + person + to + base verb", note: "Sering menyatakan bujukan, usaha, atau pengaturan yang berhasil: I got my friend to help me." },
+          { name: "Make + Person + Base Verb", pattern: "Subject + make (sesuai tense) + person + base verb (V1)", note: "Menyatakan paksaan/tekanan/otoritas/keadaan: The lecturer made the students revise their essays." },
+          { name: "Let + Person + Base Verb", pattern: "Subject + let (sesuai tense) + person + base verb (V1)", note: "Menyatakan izin (membiarkan/mengizinkan). Bandingkan dengan 'allow + person + to-infinitive'." },
+          { name: "Have / Get + Object + Past Participle (V3)", pattern: "Subject + have/get (sesuai tense) + object + V3", note: "Tindakan dilakukan pada objek/jasa atau pengalaman yang dialami (termasuk kejadian tak diinginkan: had his wallet stolen)." }
+        ],
+        whenToUse: [
+          "Gunakan 'have + orang + V1' untuk mengatur/meminta seseorang melakukan tugas (misal dosen menyuruh mahasiswa mengisi kuesioner).",
+          "Gunakan 'get + orang + to + V1' ketika ada unsur membujuk/mengusahakan agar seseorang mau melakukan sesuatu (ingat: 'get' memakai 'to' sebelum verb).",
+          "Gunakan 'make + orang + V1' untuk tekanan, aturan, atau paksaan (dan ingat: dalam bentuk pasif, 'make' diikuti 'to-infinitive', contoh: 'He was made to rewrite the paragraph.').",
+          "Gunakan 'let + orang + V1' untuk memberi izin.",
+          "Gunakan 'have/get + objek + V3' ketika fokusnya pada benda/jasa yang dikerjakan (I had my laptop repaired) atau pengalaman (He had his wallet stolen)."
+        ],
+        examples: [
+          { en: "I had the technician check my computer.", id: "Saya meminta teknisi memeriksa komputer saya." },
+          { en: "I got my friend to help me with the assignment.", id: "Saya membujuk/mengajak teman saya membantu saya mengerjakan tugas." },
+          { en: "The lecturer made the students revise their essays.", id: "Dosen membuat/mengharuskan para mahasiswa merevisi esai mereka." },
+          { en: "Active: The teacher made him rewrite the paragraph. -> Passive: He was made to rewrite the paragraph.", id: "Aktif: Guru membuatnya menulis ulang paragraf. -> Pasif: Dia dibuat untuk menulis ulang paragraf." },
+          { en: "My parents let me choose my major. (Compare: allowed me to choose)", id: "Orang tua saya mengizinkan saya memilih jurusan. (Bandingkan: allowed me to choose)" },
+          { en: "I had my laptop repaired. / She got her hair cut.", id: "Saya meminta laptop saya diperbaiki. / Dia potong rambut (di salon)." },
+          { en: "He had his wallet stolen.", id: "Dompetnya kecurian (pengalaman/kejadian yang dialami)." }
+        ],
+        comparisonHeaders: ["Pola / Verb", "Struktur", "Makna Utama", "Contoh"],
+        comparisonRows: [
+          ["Have (orang)", "have + person + V1", "Mengatur / menginstruksikan seseorang", "I had the assistant print the document."],
+          ["Get (orang)", "get + person + to + V1", "Membujuk / berusaha mengatur seseorang", "I got my friend to review the draft."],
+          ["Make (orang)", "make + person + V1", "Menyebabkan / memaksa / memberi tekanan", "The rules made us change our plans."],
+          ["Make (pasif)", "be made + to + V1", "Dipaksa/dibuat melakukan sesuatu (bentuk pasif)", "He was made to apologize."],
+          ["Let (orang)", "let + person + V1", "Mengizinkan (bandingkan: allow + person + to + V1)", "They let us enter the room."],
+          ["Have/Get (objek)", "have/get + object + V3", "Jasa/tindakan pada objek atau pengalaman", "I had my essay edited. / He had his wallet stolen."]
+        ],
+        mistakes: [
+          { wrong: "I made him to study.", right: "I made him study.", why: "Make + orang diikuti base verb tanpa 'to'." },
+          { wrong: "She got me help her.", right: "She got me to help her.", why: "Get + orang diikuti 'to-infinitive' (to + V1)." },
+          { wrong: "I had my computer repair.", right: "I had my computer repaired.", why: "Objek ('my computer') menerima tindakan, sehingga memakai V3 ('repaired')." },
+          { wrong: "He was made apologize.", right: "He was made to apologize.", why: "Pada bentuk pasif dari 'make', muncul 'to' sebelum verb ('to apologize')." },
+          { wrong: "My parents let me to go.", right: "My parents let me go.", why: "Let + orang diikuti base verb tanpa 'to'." }
+        ],
+        examTips: [
+          "Hafalkan pasangan 'to': GET + orang + TO + V1, dan pasifnya MAKE -> BE MADE + TO + V1. Selain itu (have/make/let + orang), umumnya tanpa 'to'.",
+          "Jika setelah objek berupa benda (laptop, car, hair, wallet), cek apakah maknanya diproses/dialami -> pakai V3."
+        ],
+        quiz: [
+          {
+            type: "Fill in the Blanks",
+            prompt: "I got my friend _____ me with the assignment.",
+            options: ["help", "to help", "helped", "helping"],
+            answer: "to help",
+            explain: "Pola kausatif dengan 'get + person' memakai 'to-infinitive' ('to help')."
+          },
+          {
+            type: "Multiple Choice",
+            prompt: "Active: 'The teacher made him rewrite the paragraph.' -> Passive: 'He _____ the paragraph.'",
+            options: ["was made rewrite", "was made to rewrite", "made to rewrite", "was making rewrite"],
+            answer: "was made to rewrite",
+            explain: "Dalam bentuk pasif, 'make' berubah menjadi 'was made + to-infinitive' ('was made to rewrite')."
+          },
+          {
+            type: "Error Identification",
+            prompt: "Manakah kalimat yang salah?",
+            options: [
+              "My parents let me choose my major.",
+              "I had my laptop repaired.",
+              "I made him to study.",
+              "The lecturer allowed the students to use dictionaries."
+            ],
+            answer: "I made him to study.",
+            explain: "Struktur aktif 'make + person' tidak memakai 'to'; yang benar adalah 'I made him study'."
+          },
+          {
+            type: "Multiple Choice",
+            prompt: "She had her phone _____ during the trip.",
+            options: ["damage", "damaging", "damaged", "to damage"],
+            answer: "damaged",
+            explain: "Pola 'have + object + past participle (V3)' digunakan untuk tindakan pada objek/pengalaman: 'damaged'."
+          }
+        ]
+      },
+      {
+        id: "reported",
+        number: 6,
+        title: "Reported Speech",
+        shortDesc: "Kalimat tidak langsung (indirect speech): say vs. tell, tense backshift, pronoun & waktu, pertanyaan, perintah/permintaan, saran & nasihat.",
+        intro: "Reported speech (atau indirect speech) digunakan untuk menyampaikan kembali apa yang dikatakan seseorang tanpa harus mengulang kata-kata persisnya (tanpa tanda kutip kalimat langsung).",
+        basicConcept: "Saat mengubah direct speech menjadi reported speech (terutama ketika kata pelapor berbentuk lampau seperti said/asked), perhatikan: (1) pilihan kata pelapor (say vs. tell vs. ask), (2) pergeseran tense ke belakang (tense backshift), (3) perubahan pronoun & keterangan waktu/tempat, dan (4) susunan kalimat pernyataan word order pada pertanyaan (bukan susunan tanya inversi).",
+        formulas: [
+          { name: "Reporting Statements (Say / Tell)", pattern: "say + (that) + clause | tell + object + (that) + clause", note: "Tell umumnya memerlukan objek (misal 'told me'), sedangkan say bisa langsung diikuti (that) + clause." },
+          { name: "Tense Backshift (Mundur 1 Langkah)", pattern: "Present -> Past | Past/Present Perf. -> Past Perf. | will -> would, can -> could, may -> might", note: "Berlaku umum ketika reporting verb berada di bentuk lampau." },
+          { name: "Yes/No Questions & Wh-Questions", pattern: "ask + if/whether + S + V | ask + wh-word + S + V", note: "Gunakan urutan kalimat berita (Subject + Verb), bukan 'where was I going'." },
+          { name: "Commands, Requests, Suggestions & Advice", pattern: "tell/ask + object + (not) to + V1 | suggest + V-ing / that + clause | advise + object + to + V1", note: "Perintah negatif memakai 'not to + base verb' ('told us not to be late')." }
+        ],
+        whenToUse: [
+          "Gunakan 'say' tanpa objek langsung ('said that...') atau 'tell + objek' ('told me that...'). Hindari 'She told that she was tired.'",
+          "Sesuaikan pronoun (I -> he/she, my -> his/her) dan keterangan waktu/tempat (today -> that day, tomorrow -> the next day, yesterday -> the previous day, here -> there, this -> that, these -> those) sesuai konteks pelaporan.",
+          "Pada reported questions, selalu kembalikan urutan kata menjadi Subject + Verb setelah 'if/whether' atau kata tanya (what, where, when, why, how)."
+        ],
+        examples: [
+          { en: "Direct: Anna said, 'I am tired.' -> Reported: Anna said that she was tired.", id: "Langsung: Anna berkata, 'Saya lelah.' -> Tidak langsung: Anna mengatakan bahwa dia lelah." },
+          { en: "Direct: Rina said to me, 'I enjoy reading.' -> Reported: Rina told me that she enjoyed reading.", id: "Langsung: Rina berkata kepada saya, 'Saya suka membaca.' -> Tidak langsung: Rina memberi tahu saya bahwa dia suka membaca." },
+          { en: "Direct: Budi said, 'I will submit my report tomorrow.' -> Reported: Budi said that he would submit his report the next day.", id: "Langsung: Budi berkata, 'Saya akan mengumpulkan laporan saya besok.' -> Tidak langsung: Budi mengatakan bahwa dia akan mengumpulkan laporannya keesokan harinya." },
+          { en: "Direct: 'Are you ready?' -> Reported: He asked whether I was ready.", id: "Langsung: 'Apakah kamu siap?' -> Tidak langsung: Dia bertanya apakah saya sudah siap." },
+          { en: "Direct: 'Where do you live?' -> Reported: She asked where I lived.", id: "Langsung: 'Di mana kamu tinggal?' -> Tidak langsung: Dia bertanya di mana saya tinggal." },
+          { en: "Direct: 'Do not be late.' -> Reported: The lecturer told us not to be late.", id: "Langsung: 'Jangan terlambat.' -> Tidak langsung: Dosen meminta/menyuruh kami untuk tidak terlambat." },
+          { en: "Direct: 'Let's take a break.' -> Reported: He suggested taking a break.", id: "Langsung: 'Mari kita istirahat.' -> Tidak langsung: Dia menyarankan untuk beristirahat." },
+          { en: "Direct: 'You should revise your essay.' -> Reported: She advised me to revise my essay.", id: "Langsung: 'Kamu sebaiknya merevisi esaimu.' -> Tidak langsung: Dia menasihati saya untuk merevisi esai saya." }
+        ],
+        comparisonHeaders: ["Direct Speech", "Common Reported Form (Backshift)"],
+        comparisonRows: [
+          ["Simple present", "Simple past"],
+          ["Present continuous", "Past continuous"],
+          ["Simple past", "Past perfect"],
+          ["Present perfect", "Past perfect"],
+          ["Will", "Would"],
+          ["Can", "Could"],
+          ["May", "Might"],
+          ["I / my", "he/she / his/her (sesuai konteks)"],
+          ["here / this / these", "there / that / those"],
+          ["today / tomorrow / yesterday", "that day / the next day / the previous day"]
+        ],
+        mistakes: [
+          { wrong: "She told that she was tired.", right: "She told me that she was tired. / She said that she was tired.", why: "Tell dalam melaporkan pernyataan umumnya membutuhkan objek ('me')." },
+          { wrong: "He asked where was I going.", right: "He asked where I was going.", why: "Reported question memakai susunan Subjek + Verb ('I was going'), bukan inversi tanya ('was I going')." },
+          { wrong: "The lecturer told us to not be late / don't be late.", right: "The lecturer told us not to be late.", why: "Bentuk negatif perintah pada reported speech memakai 'not to + base verb'." }
+        ],
+        examTips: [
+          "Cek dua jebakan klasik soal UAS Reported Speech: (1) 'tell' tanpa objek, dan (2) susunan kata tanya yang dibiarkan terbalik ('asked where was he').",
+          "Perhatikan perubahan waktu: 'tomorrow' -> 'the next day', 'yesterday' -> 'the previous day', 'today' -> 'that day'."
+        ],
+        quiz: [
+          {
+            type: "Sentence Transformation",
+            prompt: "Ubah ke reported speech: Direct: 'Where do you live?' -> She asked _____.",
+            options: ["where I lived", "where did I live", "where do I live", "where I live"],
+            answer: "where I lived",
+            explain: "Wh-question dalam reported speech memakai urutan Subjek + Verb ('I lived') dan simple present bergeser ke simple past."
+          },
+          {
+            type: "Error Identification",
+            prompt: "Kalimat manakah yang salah?",
+            options: [
+              "Anna said that she was tired.",
+              "Rina told me that she enjoyed reading.",
+              "She told that she was tired.",
+              "He asked whether I was ready."
+            ],
+            answer: "She told that she was tired.",
+            explain: "Tell umumnya membutuhkan objek ('me'/'her'/dll.), atau gunakan 'She said that she was tired'."
+          },
+          {
+            type: "Multiple Choice",
+            prompt: "Direct: 'Do not be late.' -> The lecturer told us _____ late.",
+            options: ["to not be", "not to be", "don't be", "not being"],
+            answer: "not to be",
+            explain: "Perintah negatif pada reported speech menggunakan pola 'not to + base verb' ('not to be')."
+          },
+          {
+            type: "Fill in the Blanks",
+            prompt: "Direct: Budi said, 'I will submit my report tomorrow.' -> Budi said that he would submit his report _____.",
+            options: ["tomorrow", "the next day", "the previous day", "now"],
+            answer: "the next day",
+            explain: "Keterangan waktu 'tomorrow' pada reported speech umumnya berubah menjadi 'the next day'."
+          }
+        ]
+      }
+    ];
+
+    const FLASHCARDS = [
+      { cat: "Conditional", front: "Zero Conditional", back: "If + simple present, simple present -> Fakta umum, kebenaran ilmiah, atau kebiasaan tetap (contoh: If water reaches 100°C, it boils)." },
+      { cat: "Conditional", front: "First Conditional", back: "If + simple present, will/modal + base verb -> Kemungkinan realistis di masa depan (jangan pakai 'will' di if-clause standar)." },
+      { cat: "Conditional", front: "Second Conditional", back: "If + simple past, would + base verb -> Situasi hipotetis/khayalan masa kini atau masa depan (sering memakai 'were')." },
+      { cat: "Conditional", front: "Third Conditional", back: "If + past perfect (had + V3), would have + V3 -> Pengandaian/penyesalan masa lalu yang tidak terjadi." },
+      { cat: "Conditional", front: "Mixed Conditional", back: "Menggabungkan waktu berbeda: misal 'If + had + V3, would + V1 (now)' atau 'If + simple past/were, would have + V3 (yesterday)'." },
+      { cat: "Subjunctive", front: "Mandative Subjunctive", back: "Main clause + that + subject + base verb (tanpa -s; to-be = 'be'). Dipicu kata seperti recommend, suggest, insist, demand, require, essential." },
+      { cat: "Subjunctive", front: "Jebakan 'Suggest'", back: "Bisa + that-clause ('suggested that I revise') atau + -ing ('suggested revising'). Hindari 'suggested me to revise'." },
+      { cat: "Subjunctive", front: "Wish Constructions", back: "Kini/masa depan: wish + past/were | Penyesalan lalu: wish + had V3 | Perubahan perilaku: wish + would + V1." },
+      { cat: "Passive Voice", front: "Rumus Dasar Passive", back: "Subject + bentuk 'be' yang sesuai + Past Participle (V3) (+ by agent). 'Happen' bersifat intransitif sehingga tidak lazim dipasifkan." },
+      { cat: "Passive Voice", front: "Passive dengan Dua Objek", back: "Contoh aktif: 'The lecturer gave the students an assignment.' -> 'The students were given an assignment.' / 'An assignment was given to the students.'" },
+      { cat: "Substitution", front: "One vs. Ones", back: "'One' untuk singular countable noun; 'ones' untuk plural countable noun. Tidak lazim untuk uncountable noun seperti 'information' atau 'water'." },
+      { cat: "Substitution", front: "Do / Does / Did & So / Not", back: "Verbal: does (present 3rd sg.), do (present lain), did (past). Clausal: 'I think/hope so' (positif) dan 'I hope/think not' (negatif)." },
+      { cat: "Causative", front: "Have / Get / Make / Let (Orang)", back: "have + person + V1 | get + person + to + V1 | make + person + V1 (pasifnya: be made + to + V1) | let + person + V1." },
+      { cat: "Causative", front: "Have / Get + Object + V3", back: "Tindakan dilakukan pada objek/jasa atau pengalaman yang dialami (contoh: 'I had my laptop repaired', 'He had his wallet stolen')." },
+      { cat: "Reported Speech", front: "Say vs. Tell & Pertanyaan", back: "'Tell' biasanya butuh objek ('told me'), 'say' bisa langsung + (that) + clause. Pertanyaan memakai urutan Subjek + Verb ('asked where I lived')." },
+      { cat: "Reported Speech", front: "Backshift Waktu & Modal", back: "Present -> Past | Past/Pres. Perf. -> Past Perf. | will -> would, can -> could, may -> might | tomorrow -> the next day, yesterday -> the previous day." }
+    ];
+
+    const IRREGULAR_VERBS = [
+      ["be (am/is/are)", "was/were", "been", "menjadi / adalah"],
+      ["begin", "began", "begun", "memulai"],
+      ["buy", "bought", "bought", "membeli"],
+      ["choose", "chose", "chosen", "memilih"],
+      ["come", "came", "come", "datang"],
+      ["cut", "cut", "cut", "memotong"],
+      ["do", "did", "done", "melakukan"],
+      ["eat", "ate", "eaten", "makan"],
+      ["get", "got", "gotten/got", "mendapatkan / membujuk"],
+      ["give", "gave", "given", "memberi"],
+      ["go", "went", "gone", "pergi"],
+      ["have", "had", "had", "mempunyai / menyuruh"],
+      ["know", "knew", "known", "mengetahui"],
+      ["leave", "left", "left", "meninggalkan / berangkat"],
+      ["make", "made", "made", "membuat / memaksa"],
+      ["meet", "met", "met", "bertemu"],
+      ["read", "read", "read", "membaca"],
+      ["say", "said", "said", "mengatakan"],
+      ["see", "saw", "seen", "melihat"],
+      ["send", "sent", "sent", "mengirim"],
+      ["speak", "spoke", "spoken", "berbicara"],
+      ["steal", "stole", "stolen", "mencuri"],
+      ["take", "took", "taken", "mengambil"],
+      ["teach", "taught", "taught", "mengajar"],
+      ["tell", "told", "told", "memberi tahu / menyuruh"],
+      ["write", "wrote", "written", "menulis"]
+    ];
+
+    // Build all practice questions from modules + extra drills
+    const ALL_PRACTICE_QUESTIONS = (() => {
+      const list = [];
+      TOPICS.forEach((t) => {
+        t.quiz.forEach((q, idx) => {
+          list.push({
+            id: `${t.id}-q${idx + 1}`,
+            topic: t.id,
+            topicTitle: t.title,
+            type: q.type,
+            prompt: q.prompt,
+            options: q.options,
+            answer: q.answer,
+            explain: q.explain
+          });
+        });
+      });
+
+      const extras = [
+        {
+          id: "cond-extra-1",
+          topic: "conditional",
+          topicTitle: "Conditional Sentences",
+          type: "Complete the Sentence",
+          prompt: "If I _____ more free time, I would learn another language. (Second Conditional)",
+          options: ["have", "had", "will have", "had had"],
+          answer: "had",
+          explain: "Second Conditional memakai 'If + simple past, would + base verb'. Bentuk simple past dari 'have' adalah 'had'."
+        },
+        {
+          id: "cond-extra-2",
+          topic: "conditional",
+          topicTitle: "Conditional Sentences",
+          type: "True or False",
+          prompt: "Benar atau Salah: 'Unless' dapat memperkenalkan syarat dalam kalimat pengandaian.",
+          options: ["True (Benar)", "False (Salah)"],
+          answer: "True (Benar)",
+          explain: "Benar. Selain 'if', ungkapan seperti 'unless', 'provided that', dan 'as long as' juga dapat memperkenalkan kondisi."
+        },
+        {
+          id: "subj-extra-1",
+          topic: "subjunctive",
+          topicTitle: "Subjunctive & Mandative Constructions",
+          type: "Multiple Choice",
+          prompt: "The committee insisted that the proposal _____ reviewed.",
+          options: ["is", "be", "was", "being"],
+          answer: "be",
+          explain: "Setelah 'insisted that + subject', bentuk pasif subjunctive memakai 'be + V3' ('be reviewed')."
+        },
+        {
+          id: "subj-extra-2",
+          topic: "subjunctive",
+          topicTitle: "Subjunctive & Mandative Constructions",
+          type: "Fill in the Blanks",
+          prompt: "I wish I _____ studied harder before the exam. (menyesali masa lalu)",
+          options: ["have", "had", "would", "am"],
+          answer: "had",
+          explain: "Penyesalan atas masa lalu dengan 'wish' memakai past perfect ('had studied')."
+        },
+        {
+          id: "pass-extra-1",
+          topic: "passive",
+          topicTitle: "Passive Voice",
+          type: "Multiple Choice",
+          prompt: "Active: 'The students submitted the reports.' -> Passive: 'The reports _____ by the students.'",
+          options: ["are submitted", "were submitted", "have submitted", "will be submitted"],
+          answer: "were submitted",
+          explain: "Simple past ('submitted') untuk subjek jamak ('The reports') menjadi 'were submitted'."
+        },
+        {
+          id: "pass-extra-2",
+          topic: "passive",
+          topicTitle: "Passive Voice",
+          type: "Error Identification",
+          prompt: "Pilih kalimat yang salah:",
+          options: [
+            "The report was written yesterday.",
+            "The room is cleaned every day.",
+            "The results have published.",
+            "The findings are presented in Table 1."
+          ],
+          answer: "The results have published.",
+          explain: "Bentuk pasifnya harus menyertakan 'been': 'The results have been published'."
+        },
+        {
+          id: "sub-extra-1",
+          topic: "substitution",
+          topicTitle: "Substitution",
+          type: "Fill in the Blanks",
+          prompt: "A: Will the lecturer attend the meeting? B: I think _____.",
+          options: ["so", "it", "one", "does"],
+          answer: "so",
+          explain: "Setelah 'think' untuk merujuk pada proposisi yang dimaksud, gunakan 'so' ('I think so')."
+        },
+        {
+          id: "sub-extra-2",
+          topic: "substitution",
+          topicTitle: "Substitution",
+          type: "Error Identification",
+          prompt: "Kalimat manakah yang salah?",
+          options: [
+            "I prefer the red shoes.",
+            "I prefer the red one shoes.",
+            "She works harder than I do.",
+            "I think so."
+          ],
+          answer: "I prefer the red one shoes.",
+          explain: "'One' tidak diletakkan sebelum kata benda 'shoes' dalam struktur 'I prefer the red shoes'."
+        },
+        {
+          id: "caus-extra-1",
+          topic: "causative",
+          topicTitle: "Causative",
+          type: "Fill in the Blanks",
+          prompt: "The teacher made the students _____ their essays.",
+          options: ["revise", "to revise", "revising", "revised"],
+          answer: "revise",
+          explain: "Struktur aktif 'make + person' diikuti base verb tanpa 'to' ('revise')."
+        },
+        {
+          id: "caus-extra-2",
+          topic: "causative",
+          topicTitle: "Causative",
+          type: "Multiple Choice",
+          prompt: "My father had his car _____ yesterday.",
+          options: ["repair", "repairs", "repaired", "to repair"],
+          answer: "repaired",
+          explain: "Pola 'have + object + V3' memakai past participle ('repaired')."
+        },
+        {
+          id: "rep-extra-1",
+          topic: "reported",
+          topicTitle: "Reported Speech",
+          type: "Sentence Transformation",
+          prompt: "Direct: 'Are you ready?' -> Reported: He asked whether I _____ ready.",
+          options: ["am", "was", "were", "be"],
+          answer: "was",
+          explain: "'Are' (present) bergeser menjadi 'was' (past) untuk subjek tunggal 'I'."
+        },
+        {
+          id: "rep-extra-2",
+          topic: "reported",
+          topicTitle: "Reported Speech",
+          type: "Error Identification",
+          prompt: "Pilih kalimat yang salah:",
+          options: [
+            "He asked where I was going.",
+            "He asked where was I going.",
+            "The lecturer told us not to be late.",
+            "She advised me to revise my essay."
+          ],
+          answer: "He asked where was I going.",
+          explain: "Reported question memakai urutan 'where + Subject + Verb' ('where I was going')."
+        }
+      ];
+
+      return [...list, ...extras];
+    })();
+
+    // Generate 50 Mock Exam Questions with exact distribution:
+    // Conditional: 10, Subjunctive: 8, Passive: 8, Substitution: 7, Causative: 8, Reported: 9
+    const MOCK_EXAM_QUESTIONS = (() => {
+      const bank = {
+        conditional: [
+          { prompt: "If water reaches 100°C at standard atmospheric pressure, it _____.", options: ["boils", "will boil", "boiled", "would boil"], answer: "boils", explain: "Zero Conditional (fakta umum): If + simple present, simple present ('boils')." },
+          { prompt: "If students practice regularly, they _____ their skills.", options: ["develop", "will develop", "developed", "would develop"], answer: "develop", explain: "Zero Conditional menyatakan hasil yang umumnya terjadi: 'develop'." },
+          { prompt: "If I finish the assignment tonight, I _____ it tomorrow.", options: ["submit", "will submit", "submitted", "would submit"], answer: "will submit", explain: "First Conditional (kemungkinan masa depan): If + simple present, will + base verb." },
+          { prompt: "If she _____ early, we will start the meeting.", options: ["arrives", "will arrive", "arrived", "had arrived"], answer: "arrives", explain: "If-clause pada First Conditional memakai simple present ('arrives'), bukan 'will arrive'." },
+          { prompt: "If I had more time, I _____ another language.", options: ["will learn", "would learn", "would have learned", "learn"], answer: "would learn", explain: "Second Conditional (hipotetis masa kini/masa depan): If + simple past, would + base verb." },
+          { prompt: "If I _____ the lecturer, I would provide more opportunities for discussion.", options: ["am", "was", "were", "had been"], answer: "were", explain: "Dalam situasi hipotetis Second Conditional, 'were' umum digunakan ('If I were...')." },
+          { prompt: "If I had studied harder, I _____ the examination.", options: ["would pass", "would have passed", "will pass", "passed"], answer: "would have passed", explain: "Third Conditional (masa lalu): If + past perfect (had studied), would have + V3." },
+          { prompt: "If the researcher had collected more responses, the analysis _____ more comprehensive.", options: ["might be", "might have been", "will be", "is"], answer: "might have been", explain: "Hasil yang tidak terjadi di masa lalu pada Third Conditional memakai 'might have + V3'." },
+          { prompt: "If I had studied medicine, I _____ a doctor now.", options: ["would be", "would have been", "will be", "am"], answer: "would be", explain: "Mixed Conditional: syarat lampau (had studied) + hasil masa kini ('now') -> 'would be'." },
+          { prompt: "If I were more organized, I _____ the deadline yesterday.", options: ["would not miss", "would not have missed", "will not miss", "did not miss"], answer: "would not have missed", explain: "Mixed Conditional: kondisi kini (were) + hasil lampau ('yesterday') -> 'would not have missed'." }
+        ],
+        subjunctive: [
+          { prompt: "The lecturer recommended that every student _____ the essay.", options: ["revises", "revise", "revised", "revising"], answer: "revise", explain: "Mandative subjunctive memakai base verb ('revise') tanpa -s meskipun subjeknya tunggal." },
+          { prompt: "The committee insisted that the proposal _____ reviewed.", options: ["is", "be", "was", "being"], answer: "be", explain: "Mandative subjunctive untuk bentuk pasif memakai 'be + V3' ('be reviewed')." },
+          { prompt: "The university requires that each applicant _____ the required documents.", options: ["submits", "submit", "submitted", "submitting"], answer: "submit", explain: "Setelah 'requires that + subject', gunakan base verb ('submit')." },
+          { prompt: "It is essential that every participant _____ present.", options: ["is", "was", "be", "being"], answer: "be", explain: "Evaluative adjective 'essential' memicu subjunctive 'be'." },
+          { prompt: "Kalimat manakah yang tepat untuk 'suggest'?", options: ["She suggested me to revise the draft.", "She suggested that I revise the draft.", "She suggested I to revise.", "She suggested to revise me."], answer: "She suggested that I revise the draft.", explain: "Gunakan 'suggest that + subject + base verb' atau 'suggest + -ing'." },
+          { prompt: "I wish I _____ the answer right now.", options: ["know", "knew", "have known", "will know"], answer: "knew", explain: "Harapan/situasi yang tidak nyata pada masa kini setelah 'wish' memakai simple past ('knew')." },
+          { prompt: "I wish I _____ harder for the past test.", options: ["study", "studied", "had studied", "would study"], answer: "had studied", explain: "Penyesalan masa lalu setelah 'wish' memakai past perfect ('had studied')." },
+          { prompt: "I wish he _____ interrupting during the class.", options: ["would stop", "stops", "had stopped", "stop"], answer: "would stop", explain: "Keinginan perubahan perilaku seseorang memakai 'would + base verb' ('would stop')." }
+        ],
+        passive: [
+          { prompt: "The topic _____ by the lecturer every week.", options: ["explains", "is explained", "was explained", "has explained"], answer: "is explained", explain: "Simple present passive: is/am/are + V3 ('is explained')." },
+          { prompt: "The data _____ by the researcher yesterday.", options: ["was collected", "were collected", "is collected", "are collecting"], answer: "were collected", explain: "Simple past passive dengan subjek jamak 'The data' memakai 'were collected'." },
+          { prompt: "The report _____ right now.", options: ["is reviewing", "is being reviewed", "was being reviewed", "has reviewed"], answer: "is being reviewed", explain: "Present continuous passive berpola 'is/am/are + being + V3'." },
+          { prompt: "The road _____ when the rain stopped.", options: ["was repairing", "was being repaired", "is being repaired", "has been repaired"], answer: "was being repaired", explain: "Past continuous passive berpola 'was/were + being + V3'." },
+          { prompt: "The project _____ by the team.", options: ["has completed", "has been completed", "have been completed", "was completing"], answer: "has been completed", explain: "Present perfect passive berpola 'has/have + been + V3'." },
+          { prompt: "The results _____ next month.", options: ["will publish", "will be published", "are published", "were published"], answer: "will be published", explain: "Future passive dengan 'will' berpola 'will be + V3'." },
+          { prompt: "The rules _____ by all members.", options: ["must follow", "must be followed", "must following", "must been followed"], answer: "must be followed", explain: "Modal passive berpola 'modal + be + V3' ('must be followed')." },
+          { prompt: "Kalimat manakah yang salah?", options: ["The task was completed by them.", "The accident was happened yesterday.", "My bicycle was stolen.", "The students were given an assignment."], answer: "The accident was happened yesterday.", explain: "'Happen' adalah verb intransitif sehingga tidak biasa dipakai dalam bentuk pasif 'was happened'." }
+        ],
+        substitution: [
+          { prompt: "I need a pen. Do you have _____?", options: ["one", "ones", "it", "do"], answer: "one", explain: "'A pen' adalah singular countable noun, diganti dengan 'one'." },
+          { prompt: "These shoes are expensive. I prefer the cheaper _____.", options: ["one", "ones", "did", "so"], answer: "ones", explain: "'Shoes' berbentuk jamak (plural countable), diganti dengan 'ones'." },
+          { prompt: "She works harder than I _____.", options: ["does", "do", "did", "am"], answer: "do", explain: "Verbal substitution untuk present dengan subjek 'I' adalah 'do'." },
+          { prompt: "He promised to finish the task, and he _____.", options: ["do", "does", "did", "is"], answer: "did", explain: "Kejadian lampau ('promised') sehingga verbal substitution-nya adalah 'did'." },
+          { prompt: "A: Will the lecturer attend the meeting? B: I think _____.", options: ["so", "it", "one", "ones"], answer: "so", explain: "'So' menggantikan proposisi setelah 'think'." },
+          { prompt: "A: Is the assignment going to be postponed? B: I hope _____.", options: ["no", "not", "none", "don't"], answer: "not", explain: "Untuk mengganti klausa negatif setelah 'hope', gunakan 'not' ('I hope not')." },
+          { prompt: "Kalimat manakah yang salah?", options: ["I prefer the red shoes.", "I prefer the red one shoes.", "She studies more than he does.", "I believe so."], answer: "I prefer the red one shoes.", explain: "Hindari 'the red one shoes'; gunakan 'the red shoes'." }
+        ],
+        causative: [
+          { prompt: "I had the technician _____ my computer.", options: ["check", "to check", "checked", "checking"], answer: "check", explain: "Pola 'have + person + base verb' memakai 'check'." },
+          { prompt: "I got my friend _____ me with the assignment.", options: ["help", "to help", "helped", "helping"], answer: "to help", explain: "Pola 'get + person' memakai 'to-infinitive' ('to help')." },
+          { prompt: "The lecturer made the students _____ their essays.", options: ["revise", "to revise", "revised", "revising"], answer: "revise", explain: "Pola aktif 'make + person' memakai base verb ('revise')." },
+          { prompt: "Active: 'The teacher made him rewrite the paragraph.' -> Passive: 'He _____ rewrite the paragraph.'", options: ["was made", "was made to", "made", "has made to"], answer: "was made to", explain: "Bentuk pasif dari 'make' menggunakan 'to-infinitive' ('was made to')." },
+          { prompt: "My parents let me _____ my major.", options: ["choose", "to choose", "chose", "choosing"], answer: "choose", explain: "Pola 'let + person' memakai base verb ('choose')." },
+          { prompt: "I had my laptop _____ yesterday.", options: ["repair", "repairs", "repaired", "to repair"], answer: "repaired", explain: "Pola 'have + object + V3' memakai past participle ('repaired')." },
+          { prompt: "He had his wallet _____ during the trip.", options: ["steal", "stole", "stolen", "stealing"], answer: "stolen", explain: "Bentuk V3 dari 'steal' adalah 'stolen'." },
+          { prompt: "Kalimat manakah yang salah?", options: ["She got me to help her.", "I made him to study.", "My parents let me go.", "We had the classroom painted."], answer: "I made him to study.", explain: "Make + orang diikuti base verb tanpa 'to' ('made him study')." }
+        ],
+        reported: [
+          { prompt: "Direct: Anna said, 'I am tired.' -> Anna said that she _____ tired.", options: ["is", "was", "were", "has been"], answer: "was", explain: "Simple present ('am') mundur menjadi simple past ('was')." },
+          { prompt: "Direct: Rina said to me, 'I enjoy reading.' -> Rina _____ that she enjoyed reading.", options: ["told", "told me", "said me", "asked me"], answer: "told me", explain: "'Tell' diikuti objek ('me') saat melaporkan pernyataan." },
+          { prompt: "Direct: Budi said, 'I will submit my report tomorrow.' -> Budi said that he _____ his report the next day.", options: ["will submit", "would submit", "submits", "had submitted"], answer: "would submit", explain: "'Will' berubah menjadi 'would' dan 'tomorrow' menjadi 'the next day'." },
+          { prompt: "Direct: 'Are you ready?' -> He asked whether I _____ ready.", options: ["am", "was", "are", "be"], answer: "was", explain: "Yes/no question memakai 'if/whether + Subject + Verb' dengan tense mundur ('was')." },
+          { prompt: "Direct: 'Where do you live?' -> She asked _____.", options: ["where did I live", "where I lived", "where do I live", "where I live"], answer: "where I lived", explain: "Reported wh-question memakai susunan Subjek + Verb ('where I lived')." },
+          { prompt: "Direct: 'Why are you late?' -> The lecturer asked why I _____ late.", options: ["am", "was", "were", "am being"], answer: "was", explain: "Susunan 'why + I + was' (Subjek + Verb) dan tense mundur." },
+          { prompt: "Direct: 'Do not be late.' -> The lecturer told us _____ late.", options: ["to not be", "not to be", "don't be", "not being"], answer: "not to be", explain: "Perintah negatif memakai 'not to + base verb' ('not to be')." },
+          { prompt: "Direct: 'Let's take a break.' -> He suggested _____ a break.", options: ["take", "taking", "to take", "took"], answer: "taking", explain: "Suggest dapat diikuti bentuk -ing ('taking')." },
+          { prompt: "Direct: 'You should revise your essay.' -> She advised me _____ my essay.", options: ["revise", "to revise", "revising", "revised"], answer: "to revise", explain: "'Advise + object' diikuti to-infinitive ('to revise')." }
+        ]
+      };
+
+      const order = [
+        ["conditional", 10],
+        ["subjunctive", 8],
+        ["passive", 8],
+        ["substitution", 7],
+        ["causative", 8],
+        ["reported", 9]
+      ];
+
+      const merged = [];
+      let num = 1;
+      order.forEach(([topicKey, count]) => {
+        const topicObj = TOPICS.find((t) => t.id === topicKey);
+        bank[topicKey].slice(0, count).forEach((item) => {
+          merged.push({
+            number: num++,
+            topic: topicKey,
+            topicTitle: topicObj.title,
+            prompt: item.prompt,
+            options: item.options,
+            answer: item.answer,
+            explain: item.explain
+          });
+        });
+      });
+      return merged;
+    })();
+
+    // Navigation & Mobile Sidebar
+    function navigateTo(pageId) {
+      appState.currentPage = pageId;
+      saveState();
+
+      document.querySelectorAll(".page-section").forEach((sec) => {
+        sec.classList.toggle("active", sec.id === `page-${pageId}`);
+      });
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.page === pageId);
+      });
+
+      closeSidebar();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (pageId === "dashboard") renderDashboard();
+      if (pageId === "basics") renderBasics();
+      if (pageId === "learn") renderLearnModule();
+      if (pageId === "practice") renderPracticeQuestion();
+      if (pageId === "flashcards") renderFlashcard();
+      if (pageId === "mock-exam") renderMockExam();
+      if (pageId === "revision") renderRevision();
+      if (pageId === "progress") renderProgressPage();
+    }
+
+    function openTopic(topicId, sectionKey = "A") {
+      appState.activeTopicId = topicId;
+      appState.activeSectionKey = sectionKey;
+      saveState();
+      navigateTo("learn");
+    }
+
+    function continueLearning() {
+      const nextUnfinished = TOPICS.find((t) => !appState.completedLessons.includes(t.id));
+      openTopic(nextUnfinished ? nextUnfinished.id : "conditional", "A");
+    }
+
+    document.getElementById("menuToggleBtn").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("mobileOverlay").classList.toggle("open");
+    });
+
+    function closeSidebar() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("mobileOverlay").classList.remove("open");
+    }
+
+    function getWeakTopics() {
+      const weak = [];
+      TOPICS.forEach((t) => {
+        const st = appState.quizStats.byTopic[t.id] || { answered: 0, correct: 0 };
+        if (st.answered >= 1) {
+          const acc = (st.correct / st.answered) * 100;
+          if (acc < 60) {
+            weak.push({ topic: t, acc: Math.round(acc), answered: st.answered, correct: st.correct });
+          }
+        }
+      });
+      return weak;
+    }
+
+    function recordQuizResult(topicId, isCorrect) {
+      appState.quizStats.answered += 1;
+      if (isCorrect) appState.quizStats.correct += 1;
+
+      if (!appState.quizStats.byTopic[topicId]) {
+        appState.quizStats.byTopic[topicId] = { answered: 0, correct: 0 };
+      }
+      appState.quizStats.byTopic[topicId].answered += 1;
+      if (isCorrect) appState.quizStats.byTopic[topicId].correct += 1;
+
+      const tObj = TOPICS.find((t) => t.id === topicId);
+      appState.quizHistory.unshift({
+        time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+        topicId,
+        topicTitle: tObj ? tObj.title : topicId,
+        isCorrect
+      });
+      if (appState.quizHistory.length > 40) {
+        appState.quizHistory = appState.quizHistory.slice(0, 40);
+      }
+
+      saveState();
+    }
+
+    // 1. Dashboard Render
+    function renderDashboard() {
+      const completionPct = Math.round((appState.completedLessons.length / TOPICS.length) * 100);
+      const quizAccuracy = appState.quizStats.answered > 0
+        ? Math.round((appState.quizStats.correct / appState.quizStats.answered) * 100)
+        : 0;
+
+      const weak = getWeakTopics();
+      const banner = document.getElementById("weaknessBanner");
+      if (weak.length > 0) {
+        const names = weak.map((w) => `${w.topic.title} (${w.acc}%)`).join(", ");
+        banner.style.display = "block";
+        banner.innerHTML = `<strong>Perhatian Adaptive Learning:</strong> Topik yang perlu diperkuat saat ini: <strong>${names}</strong>. Disarankan membuka modul terkait dan mengerjakan latihan tambahan.`;
+      } else {
+        banner.style.display = "none";
+      }
+
+      document.getElementById("dashboardStats").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Overall Completion</div>
+          <div class="stat-value">${completionPct}%</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${completionPct}%;"></div></div>
+          <div class="stat-note">${appState.completedLessons.length} dari ${TOPICS.length} modul ditandai selesai</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Completed Lessons</div>
+          <div class="stat-value">${appState.completedLessons.length} / 6</div>
+          <div class="stat-note">Klik kartu topik untuk belajar</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Quiz Score / Accuracy</div>
+          <div class="stat-value">${quizAccuracy}%</div>
+          <div class="stat-note">${appState.quizStats.correct} benar dari ${appState.quizStats.answered} soal terjawab</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Study Streak</div>
+          <div class="stat-value">${appState.streakDays} Hari</div>
+          <div class="stat-note">Aktif belajar: ${appState.lastStudyDate}</div>
+        </div>
+      `;
+
+      document.getElementById("dashboardTopicsGrid").innerHTML = TOPICS.map((t) => {
+        const isDone = appState.completedLessons.includes(t.id);
+        const st = appState.quizStats.byTopic[t.id] || { answered: 0, correct: 0 };
+        const tAcc = st.answered > 0 ? `${Math.round((st.correct / st.answered) * 100)}%` : "Belum ada nilai";
+        return `
+          <div class="topic-card" onclick="openTopic('${t.id}', 'A')">
+            <div>
+              <div class="topic-top">
+                <span class="pill">Modul ${t.number}</span>
+                <span class="pill ${isDone ? "pill-success" : "pill-warn"}">${isDone ? "Selesai" : "Siap Dipelajari"}</span>
+              </div>
+              <h3 style="margin-top:10px;margin-bottom:6px;">${t.title}</h3>
+              <p style="font-size:0.9rem;color:var(--muted);">${t.shortDesc}</p>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;font-size:0.84rem;">
+              <span style="color:var(--muted);">Skor kuis: <strong>${tAcc}</strong></span>
+              <span style="color:var(--primary-dark);font-weight:700;">Buka Modul →</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // 2. Grammar Basics Render
+    let basicsAnswered = {};
+    function renderBasics() {
+      const container = document.getElementById("basicsContainer");
+      container.innerHTML = GRAMMAR_BASICS.map((b, idx) => {
+        const stateAns = basicsAnswered[idx];
+        let feedbackHtml = "";
+        if (stateAns) {
+          const isRight = stateAns.chosen === b.q.answer;
+          feedbackHtml = `
+            <div class="feedback-box ${isRight ? "correct" : "wrong"}">
+              <strong>${isRight ? "Benar!" : "Belum tepat — yuk cek penjelasannya:"}</strong>
+              <p style="margin-top:4px;">Jawaban benar: <strong>${b.q.answer}</strong>. ${b.q.explain}</p>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="card">
+            <span class="pill">Dasar ${idx + 1} dari ${GRAMMAR_BASICS.length}</span>
+            <h3 style="margin-top:8px;">${b.term}</h3>
+            <p style="margin-bottom:10px;">${b.idExplain}</p>
+            <div class="formula-box">${b.visual}</div>
+            <div class="example-item">
+              <div class="example-en">${b.enEx}</div>
+              <div class="example-id">${b.idEx}</div>
+            </div>
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+              <div style="font-weight:700;font-size:0.94rem;margin-bottom:8px;">Mini Quiz: ${b.q.prompt}</div>
+              <div class="btn-row">
+                ${b.q.options.map((opt) => {
+                  const selected = stateAns && stateAns.chosen === opt;
+                  const cls = selected ? (opt === b.q.answer ? "btn-accent" : "btn-danger-soft") : "btn-secondary";
+                  return `<button class="btn ${cls}" onclick="answerBasicQuiz(${idx}, '${opt.replace(/'/g, "\'")}')">${opt}</button>`;
+                }).join("")}
+              </div>
+              ${feedbackHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function answerBasicQuiz(idx, chosen) {
+      const b = GRAMMAR_BASICS[idx];
+      const already = Boolean(basicsAnswered[idx]);
+      basicsAnswered[idx] = { chosen };
+      if (!already) {
+        recordQuizResult("conditional", chosen === b.q.answer);
+      }
+      renderBasics();
+    }
+
+    // 3. Six Interactive Learning Modules
+    const MODULE_SECTIONS = [
+      ["A", "A. Introduction"],
+      ["B", "B. Basic Concept"],
+      ["C", "C. Grammar Formulas"],
+      ["D", "D. When to Use It"],
+      ["E", "E. Examples"],
+      ["F", "F. Comparison"],
+      ["G", "G. Common Mistakes"],
+      ["H", "H. Examination Tips"],
+      ["I", "I. Mini Quiz"]
+    ];
+
+    let moduleQuizState = {
+      qIndex: 0,
+      selectedOption: null,
+      submitted: false
+    };
+
+    function renderLearnModule() {
+      const topic = TOPICS.find((t) => t.id === appState.activeTopicId) || TOPICS[0];
+      const secKey = appState.activeSectionKey || "A";
+      const isDone = appState.completedLessons.includes(topic.id);
+
+      document.getElementById("moduleSelectorTabs").innerHTML = TOPICS.map((t) => `
+        <button class="tab-pill ${t.id === topic.id ? "active" : ""}" onclick="selectTopicTab('${t.id}')">
+          ${t.number}. ${t.title}
+        </button>
+      `).join("");
+
+      document.getElementById("moduleSectionTabs").innerHTML = MODULE_SECTIONS.map(([k, label]) => `
+        <button class="sub-tab ${k === secKey ? "active" : ""}" onclick="selectSectionTab('${k}')">${label}</button>
+      `).join("");
+
+      let bodyHtml = "";
+
+      if (secKey === "A") {
+        bodyHtml = `
+          <div class="card">
+            <h3>A. Introduction — ${topic.title}</h3>
+            <p>${topic.intro}</p>
+          </div>
+        `;
+      } else if (secKey === "B") {
+        bodyHtml = `
+          <div class="card">
+            <h3>B. Basic Concept</h3>
+            <p>${topic.basicConcept}</p>
+          </div>
+        `;
+      } else if (secKey === "C") {
+        bodyHtml = `
+          <div class="card">
+            <h3>C. Grammar Formulas</h3>
+            ${topic.formulas.map((f) => `
+              <div class="formula-box">
+                <div>${f.name}: ${f.pattern}</div>
+                <div style="font-weight:500;font-size:0.88rem;color:var(--muted);margin-top:4px;">${f.note}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else if (secKey === "D") {
+        bodyHtml = `
+          <div class="card">
+            <h3>D. When to Use It</h3>
+            <ul style="padding-left:20px;display:flex;flex-direction:column;gap:8px;">
+              ${topic.whenToUse.map((w) => `<li>${w}</li>`).join("")}
+            </ul>
+          </div>
+        `;
+      } else if (secKey === "E") {
+        bodyHtml = `
+          <div class="card">
+            <h3>E. Examples (${topic.examples.length} Contoh)</h3>
+            ${topic.examples.map((ex) => `
+              <div class="example-item">
+                <div class="example-en">${ex.en}</div>
+                <div class="example-id">${ex.id}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else if (secKey === "F") {
+        bodyHtml = `
+          <div class="card">
+            <h3>F. Comparison</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>${topic.comparisonHeaders.map((h) => `<th>${h}</th>`).join("")}</tr>
+                </thead>
+                <tbody>
+                  ${topic.comparisonRows.map((row) => `
+                    <tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (secKey === "G") {
+        bodyHtml = `
+          <div class="card">
+            <h3>G. Common Mistakes</h3>
+            ${topic.mistakes.map((m) => `
+              <div class="example-item">
+                <div class="mistake-wrong">✘ Salah: ${m.wrong}</div>
+                <div class="mistake-right">✔ Benar: ${m.right}</div>
+                <div class="example-id">Penjelasan: ${m.why}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else if (secKey === "H") {
+        bodyHtml = `
+          <div class="card">
+            <h3>H. Examination Tips (Strategi Mengenali Soal UAS)</h3>
+            <ul style="padding-left:20px;display:flex;flex-direction:column;gap:8px;">
+              ${topic.examTips.map((tip) => `<li>${tip}</li>`).join("")}
+            </ul>
+          </div>
+        `;
+      } else if (secKey === "I") {
+        const qList = topic.quiz;
+        const q = qList[moduleQuizState.qIndex % qList.length];
+        bodyHtml = `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="pill">Mini Quiz • Soal ${(moduleQuizState.qIndex % qList.length) + 1} dari ${qList.length}</span>
+              <span class="pill pill-warn">${q.type}</span>
+            </div>
+            <h3 style="margin-top:12px;">${q.prompt}</h3>
+            <div class="option-list">
+              ${q.options.map((opt) => {
+                let cls = "option-btn";
+                if (!moduleQuizState.submitted && moduleQuizState.selectedOption === opt) {
+                  cls += " selected";
+                } else if (moduleQuizState.submitted) {
+                  if (opt === q.answer) cls += " correct";
+                  else if (moduleQuizState.selectedOption === opt) cls += " wrong";
+                }
+                return `<button class="${cls}" onclick="selectModuleQuizOption('${opt.replace(/'/g, "\'")}')">${opt}</button>`;
+              }).join("")}
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="submitModuleQuiz('${topic.id}')" ${moduleQuizState.submitted || !moduleQuizState.selectedOption ? "disabled" : ""}>Submit Answer</button>
+              <button class="btn btn-secondary" onclick="nextModuleQuiz(${qList.length})">Next Question →</button>
+              <button class="btn btn-secondary" onclick="retryModuleQuiz()">Retry Quiz</button>
+            </div>
+            ${moduleQuizState.submitted ? renderAnswerFeedback(moduleQuizState.selectedOption === q.answer, q.answer, q.explain, topic.title) : ""}
+          </div>
+        `;
+      }
+
+      document.getElementById("moduleContentArea").innerHTML = `
+        <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <span class="pill">Modul ${topic.number} dari 6</span>
+            <h2 style="margin-top:6px;">${topic.title}</h2>
+          </div>
+          <div class="btn-row">
+            <button class="btn ${isDone ? "btn-accent" : "btn-secondary"}" onclick="toggleLessonCompleted('${topic.id}')">
+              ${isDone ? "✓ Ditandai Selesai" : "Tandai Selesai"}
+            </button>
+            <button class="btn btn-primary" onclick="goToTopicPractice('${topic.id}')">Latihan Topik Ini →</button>
+          </div>
+        </div>
+        ${bodyHtml}
+      `;
+    }
+
+    function renderAnswerFeedback(isCorrect, correctAns, explainText, topicTitle) {
+      return `
+        <div class="feedback-box ${isCorrect ? "correct" : "wrong"}">
+          <div style="font-weight:800;font-size:1rem;">
+            ${isCorrect ? "✔ Jawaban Benar!" : "✘ Jawaban Belum Tepat"}
+          </div>
+          <p style="margin-top:6px;"><strong>Jawaban yang tepat:</strong> ${correctAns}</p>
+          <p style="margin-top:4px;"><strong>Penjelasan:</strong> ${explainText}</p>
+          ${!isCorrect ? `<p style="margin-top:6px;font-size:0.9rem;"><strong>Penjelasan lebih sederhana:</strong> Pada topik <em>${topicTitle}</em>, perhatikan pola bentuk kata kerja dan konteks waktu kalimat sebelum memilih jawaban. Coba ulangi bagian Formula & Common Mistakes lalu kerjakan latihan tambahan.</p>` : ""}
+        </div>
+      `;
+    }
+
+    function selectTopicTab(topicId) {
+      appState.activeTopicId = topicId;
+      moduleQuizState = { qIndex: 0, selectedOption: null, submitted: false };
+      saveState();
+      renderLearnModule();
+    }
+
+    function selectSectionTab(secKey) {
+      appState.activeSectionKey = secKey;
+      moduleQuizState = { qIndex: 0, selectedOption: null, submitted: false };
+      saveState();
+      renderLearnModule();
+    }
+
+    function selectModuleQuizOption(opt) {
+      if (moduleQuizState.submitted) return;
+      moduleQuizState.selectedOption = opt;
+      renderLearnModule();
+    }
+
+    function submitModuleQuiz(topicId) {
+      if (!moduleQuizState.selectedOption || moduleQuizState.submitted) return;
+      const topic = TOPICS.find((t) => t.id === topicId) || TOPICS[0];
+      const q = topic.quiz[moduleQuizState.qIndex % topic.quiz.length];
+      moduleQuizState.submitted = true;
+      recordQuizResult(topicId, moduleQuizState.selectedOption === q.answer);
+      renderLearnModule();
+    }
+
+    function nextModuleQuiz(len) {
+      moduleQuizState.qIndex = (moduleQuizState.qIndex + 1) % len;
+      moduleQuizState.selectedOption = null;
+      moduleQuizState.submitted = false;
+      renderLearnModule();
+    }
+
+    function retryModuleQuiz() {
+      moduleQuizState.qIndex = 0;
+      moduleQuizState.selectedOption = null;
+      moduleQuizState.submitted = false;
+      renderLearnModule();
+    }
+
+    function toggleLessonCompleted(topicId) {
+      const idx = appState.completedLessons.indexOf(topicId);
+      if (idx >= 0) {
+        appState.completedLessons.splice(idx, 1);
+      } else {
+        appState.completedLessons.push(topicId);
+      }
+      saveState();
+      renderLearnModule();
+    }
+
+    function goToTopicPractice(topicId) {
+      navigateTo("practice");
+      const sel = document.getElementById("practiceTopicSelect");
+      if (sel) {
+        sel.value = topicId;
+        renderPracticeQuestion();
+      }
+    }
+
+    // 4. Practice Center
+    let practiceState = {
+      idx: 0,
+      selected: null,
+      submitted: false,
+      remedialQueue: []
+    };
+
+    function getFilteredPracticeQuestions() {
+      const filterVal = document.getElementById("practiceTopicSelect")?.value || "ALL";
+      const base = filterVal === "ALL"
+        ? ALL_PRACTICE_QUESTIONS
+        : ALL_PRACTICE_QUESTIONS.filter((q) => q.topic === filterVal);
+      const rem = filterVal === "ALL"
+        ? practiceState.remedialQueue
+        : practiceState.remedialQueue.filter((q) => q.topic === filterVal);
+      return [...base, ...rem];
+    }
+
+    function renderPracticeQuestion() {
+      const pool = getFilteredPracticeQuestions();
+      if (!pool.length) return;
+      const q = pool[practiceState.idx % pool.length];
+      const isCorrect = practiceState.selected === q.answer;
+
+      document.getElementById("practiceQuizBox").innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="pill">${q.topicTitle}</span>
+            <span class="pill pill-warn">${q.type} • Soal ${(practiceState.idx % pool.length) + 1}/${pool.length}</span>
+          </div>
+          <h3 style="margin-top:12px;">${q.prompt}</h3>
+          <div class="option-list">
+            ${q.options.map((opt) => {
+              let cls = "option-btn";
+              if (!practiceState.submitted && practiceState.selected === opt) cls += " selected";
+              else if (practiceState.submitted) {
+                if (opt === q.answer) cls += " correct";
+                else if (practiceState.selected === opt) cls += " wrong";
+              }
+              return `<button class="${cls}" onclick="selectPracticeOpt('${opt.replace(/'/g, "\'")}')">${opt}</button>`;
+            }).join("")}
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="submitPracticeAnswer()" ${practiceState.submitted || !practiceState.selected ? "disabled" : ""}>Submit Answer</button>
+            <button class="btn btn-secondary" onclick="nextPracticeQuestion()">Next Question →</button>
+          </div>
+          ${practiceState.submitted ? `
+            ${renderAnswerFeedback(isCorrect, q.answer, q.explain, q.topicTitle)}
+            ${!isCorrect ? `<div style="margin-top:10px;"><button class="btn btn-accent" onclick="addRemedialQuestion('${q.topic}')">+ Tambah Soal Remedial Topik Ini</button></div>` : ""}
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function selectPracticeOpt(opt) {
+      if (practiceState.submitted) return;
+      practiceState.selected = opt;
+      renderPracticeQuestion();
+    }
+
+    function submitPracticeAnswer() {
+      const pool = getFilteredPracticeQuestions();
+      const q = pool[practiceState.idx % pool.length];
+      if (!practiceState.selected || practiceState.submitted || !q) return;
+      practiceState.submitted = true;
+      recordQuizResult(q.topic, practiceState.selected === q.answer);
+      renderPracticeQuestion();
+    }
+
+    function nextPracticeQuestion() {
+      const pool = getFilteredPracticeQuestions();
+      practiceState.idx = (practiceState.idx + 1) % Math.max(1, pool.length);
+      practiceState.selected = null;
+      practiceState.submitted = false;
+      renderPracticeQuestion();
+    }
+
+    function addRemedialQuestion(topicId) {
+      const candidates = ALL_PRACTICE_QUESTIONS.filter((item) => item.topic === topicId);
+      if (candidates.length > 0) {
+        const picked = candidates[practiceState.remedialQueue.length % candidates.length];
+        practiceState.remedialQueue.push({
+          ...picked,
+          id: `${picked.id}-rem-${Date.now()}`,
+          type: `Remedial • ${picked.type}`
+        });
+      }
+      nextPracticeQuestion();
+    }
+
+    function startWeakTopicDrill() {
+      const weak = getWeakTopics();
+      const sel = document.getElementById("practiceTopicSelect");
+      if (weak.length > 0 && sel) {
+        sel.value = weak[0].topic.id;
+      }
+      practiceState.idx = 0;
+      practiceState.selected = null;
+      practiceState.submitted = false;
+      renderPracticeQuestion();
+    }
+
+    function resetPracticeSession() {
+      practiceState = { idx: 0, selected: null, submitted: false, remedialQueue: [] };
+      renderPracticeQuestion();
+    }
+
+    // 5. Flashcards
+    let fcIndex = 0;
+    let fcFlipped = false;
+    let fcOrder = FLASHCARDS.map((_, i) => i);
+
+    function renderFlashcard() {
+      const realIdx = fcOrder[fcIndex % fcOrder.length];
+      const card = FLASHCARDS[realIdx];
+      const status = appState.flashcardStatus[realIdx];
+
+      document.getElementById("flashcardCounter").textContent = `Kartu ${(fcIndex % fcOrder.length) + 1} / ${fcOrder.length}`;
+      document.getElementById("flashcardCategory").textContent = `${card.cat}${status ? ` • ${status === "understood" ? "Understood" : "Need Practice"}` : ""}`;
+      document.getElementById("flashcardFront").textContent = card.front;
+      const backEl = document.getElementById("flashcardBack");
+      backEl.style.display = fcFlipped ? "block" : "none";
+      backEl.innerHTML = `<strong>Jawaban / Penjelasan:</strong><p style="margin-top:6px;">${card.back}</p>`;
+    }
+
+    function flipFlashcard() {
+      fcFlipped = !fcFlipped;
+      renderFlashcard();
+    }
+
+    function nextFlashcard() {
+      fcIndex = (fcIndex + 1) % fcOrder.length;
+      fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      fcIndex = (fcIndex - 1 + fcOrder.length) % fcOrder.length;
+      fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function shuffleFlashcards() {
+      for (let i = fcOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fcOrder[i], fcOrder[j]] = [fcOrder[j], fcOrder[i]];
+      }
+      fcIndex = 0;
+      fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function markFlashcardStatus(status) {
+      const realIdx = fcOrder[fcIndex % fcOrder.length];
+      appState.flashcardStatus[realIdx] = status;
+      saveState();
+      nextFlashcard();
+    }
+
+    // 6. UAS Mock Exam (50 Questions + 60-minute countdown timer)
+    let mockExam = {
+      active: false,
+      submitted: false,
+      currentQ: 0,
+      answers: {},
+      secondsLeft: 60 * 60,
+      timerId: null
+    };
+
+    function formatTimer(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function startMockExam() {
+      if (mockExam.timerId) clearInterval(mockExam.timerId);
+      mockExam = {
+        active: true,
+        submitted: false,
+        currentQ: 0,
+        answers: {},
+        secondsLeft: 60 * 60,
+        timerId: setInterval(() => {
+          if (!mockExam.active || mockExam.submitted) {
+            clearInterval(mockExam.timerId);
+            return;
+          }
+          mockExam.secondsLeft -= 1;
+          const timerEl = document.getElementById("mockTimerDisplay");
+          if (timerEl) timerEl.textContent = formatTimer(Math.max(0, mockExam.secondsLeft));
+          if (mockExam.secondsLeft <= 0) {
+            submitMockExam();
+          }
+        }, 1000)
+      };
+      renderMockExam();
+    }
+
+    function selectMockAnswer(qNum, opt) {
+      if (mockExam.submitted) return;
+      mockExam.answers[qNum] = opt;
+      renderMockExam();
+    }
+
+    function goToMockQ(idx) {
+      mockExam.currentQ = Math.max(0, Math.min(MOCK_EXAM_QUESTIONS.length - 1, idx));
+      renderMockExam();
+    }
+
+    function submitMockExam() {
+      if (mockExam.timerId) {
+        clearInterval(mockExam.timerId);
+        mockExam.timerId = null;
+      }
+      mockExam.active = false;
+      mockExam.submitted = true;
+
+      let correctCount = 0;
+      MOCK_EXAM_QUESTIONS.forEach((q) => {
+        const chosen = mockExam.answers[q.number];
+        const isRight = chosen === q.answer;
+        if (isRight) correctCount += 1;
+        if (chosen !== undefined) {
+          recordQuizResult(q.topic, isRight);
+        }
+      });
+
+      appState.quizHistory.unshift({
+        time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+        topicId: "conditional",
+        topicTitle: `Mock Exam (${correctCount}/${MOCK_EXAM_QUESTIONS.length})`,
+        isCorrect: correctCount >= Math.ceil(MOCK_EXAM_QUESTIONS.length * 0.6)
+      });
+      saveState();
+      renderMockExam();
+    }
+
+    function renderMockExam() {
+      const container = document.getElementById("mockExamContainer");
+
+      if (!mockExam.active && !mockExam.submitted) {
+        container.innerHTML = `
+          <div class="card">
+            <h3>Siap Simulasi UAS (50 Soal • 60 Menit)?</h3>
+            <p style="margin:10px 0 16px;color:var(--muted);">
+              Selama ujian berlangsung, kunci jawaban disembunyikan. Setelah submit, kamu akan melihat skor akhir, persentase, analisis per topik, pembahasan tiap soal, dan rekomendasi belajar.
+            </p>
+            <button class="btn btn-primary" onclick="startMockExam()">Mulai UAS Mock Exam (60:00)</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (mockExam.active && !mockExam.submitted) {
+        const q = MOCK_EXAM_QUESTIONS[mockExam.currentQ];
+        const answeredCount = Object.keys(mockExam.answers).length;
+
+        container.innerHTML = `
+          <div class="card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+              <div>
+                <span class="pill">Soal ${q.number} dari ${MOCK_EXAM_QUESTIONS.length}</span>
+                <span class="pill pill-warn" style="margin-left:6px;">${q.topicTitle}</span>
+              </div>
+              <div style="font-weight:800;font-size:1.05rem;color:var(--primary-dark);">
+                ⏱ Sisa Waktu: <span id="mockTimerDisplay">${formatTimer(mockExam.secondsLeft)}</span>
+              </div>
+            </div>
+
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${Math.round((answeredCount / MOCK_EXAM_QUESTIONS.length) * 100)}%;"></div>
+            </div>
+            <div style="font-size:0.82rem;color:var(--muted);margin-top:6px;">Terjawab: ${answeredCount} / ${MOCK_EXAM_QUESTIONS.length} soal</div>
+
+            <h3 style="margin-top:16px;">${q.number}. ${q.prompt}</h3>
+
+            <div class="option-list">
+              ${q.options.map((opt) => {
+                const isSel = mockExam.answers[q.number] === opt;
+                return `<button class="option-btn ${isSel ? "selected" : ""}" onclick="selectMockAnswer(${q.number}, '${opt.replace(/'/g, "\'")}')">${opt}</button>`;
+              }).join("")}
+            </div>
+
+            <div class="btn-row" style="justify-content:space-between;margin-top:14px;">
+              <div class="btn-row">
+                <button class="btn btn-secondary" onclick="goToMockQ(${mockExam.currentQ - 1})" ${mockExam.currentQ === 0 ? "disabled" : ""}>← Previous</button>
+                <button class="btn btn-secondary" onclick="goToMockQ(${mockExam.currentQ + 1})" ${mockExam.currentQ === MOCK_EXAM_QUESTIONS.length - 1 ? "disabled" : ""}>Next →</button>
+              </div>
+              <button class="btn btn-accent" onclick="submitMockExam()">Submit Examination</button>
+            </div>
+
+            <div class="q-nav-grid">
+              ${MOCK_EXAM_QUESTIONS.map((item, idx) => {
+                const cls = [
+                  "q-num-btn",
+                  idx === mockExam.currentQ ? "current" : "",
+                  mockExam.answers[item.number] !== undefined ? "answered" : ""
+                ].join(" ").trim();
+                return `<button class="${cls}" onclick="goToMockQ(${idx})">${item.number}</button>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Results view after submission
+      const total = MOCK_EXAM_QUESTIONS.length;
+      let correct = 0;
+      const perTopic = {};
+      TOPICS.forEach((t) => {
+        perTopic[t.id] = { title: t.title, total: 0, correct: 0 };
+      });
+
+      MOCK_EXAM_QUESTIONS.forEach((q) => {
+        perTopic[q.topic].total += 1;
+        if (mockExam.answers[q.number] === q.answer) {
+          correct += 1;
+          perTopic[q.topic].correct += 1;
+        }
+      });
+
+      const incorrect = total - correct;
+      const pct = Math.round((correct / total) * 100);
+
+      const weakList = Object.values(perTopic).filter((pt) => (pt.correct / pt.total) < 0.6);
+
+      container.innerHTML = `
+        <div class="card">
+          <span class="pill pill-success">HASIL UAS MOCK EXAM</span>
+          <h2 style="margin-top:8px;">Skor Akhir: ${pct}% (${correct} / ${total} Benar)</h2>
+          <p style="color:var(--muted);margin-top:4px;">Benar: <strong>${correct}</strong> • Salah/Kosong: <strong>${incorrect}</strong></p>
+
+          <div class="table-wrap" style="margin-top:16px;">
+            <table>
+              <thead>
+                <tr><th>Topik</th><th>Benar</th><th>Total Soal</th><th>Persentase</th></tr>
+              </thead>
+              <tbody>
+                ${Object.values(perTopic).map((pt) => {
+                  const p = Math.round((pt.correct / pt.total) * 100);
+                  return `<tr><td>${pt.title}</td><td>${pt.correct}</td><td>${pt.total}</td><td>${p}%</td></tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="alert-banner" style="margin-top:16px;">
+            <strong>Rekomendasi Belajar Lanjutan:</strong>
+            ${weakList.length === 0
+              ? "Performa merata di semua topik! Lanjutkan dengan 15-Minute Grammar Revision untuk memantapkan hafalan."
+              : `Fokuskan ulang pada: <strong>${weakList.map((w) => w.title).join(", ")}</strong>. Buka modul terkait lalu kerjakan latihan di Practice Center.`}
+          </div>
+
+          <button class="btn btn-primary" onclick="startMockExam()">Ulangi Mock Exam</button>
+        </div>
+
+        <div class="card">
+          <h3>Pembahasan Lengkap (50 Soal)</h3>
+          ${MOCK_EXAM_QUESTIONS.map((q) => {
+            const userAns = mockExam.answers[q.number] || "(Tidak dijawab)";
+            const ok = userAns === q.answer;
+            return `
+              <div class="example-item">
+                <div style="font-weight:700;">${q.number}. [${q.topicTitle}] ${q.prompt}</div>
+                <div style="margin-top:4px;" class="${ok ? "mistake-right" : "mistake-wrong"}">Jawabanmu: ${userAns} ${ok ? "✔" : "✘"}</div>
+                <div class="mistake-right">Kunci Jawaban: ${q.answer}</div>
+                <div class="example-id">Pembahasan: ${q.explain}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    // 7. 15-Minute Grammar Revision
+    function renderRevision() {
+      document.getElementById("revisionContainer").innerHTML = `
+        <div class="card">
+          <h3>1. Ringkasan Rumus Inti (6 Topik)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Topik</th><th>Pola / Kata Kunci Utama</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Conditional</strong></td><td>Zero: If + pres, pres | First: If + pres, will/modal + V1 | Second: If + past, would + V1 | Third: If + had + V3, would have + V3 | Mixed: lintas waktu</td></tr>
+                <tr><td><strong>Subjunctive</strong></td><td>that + subject + base verb (tanpa -s; 'be' untuk to-be) / should + V1 | Wish: past/were (kini), had + V3 (lampau), would + V1 (perubahan)</td></tr>
+                <tr><td><strong>Passive Voice</strong></td><td>Subject + be (sesuai tense) + V3 (+ by agent). 'Happen' intransitif -> tidak lazim dipasifkan.</td></tr>
+                <tr><td><strong>Substitution</strong></td><td>one (singular countable) | ones (plural countable) | do/does/did (verb phrase) | think/hope + so/not (klausa)</td></tr>
+                <tr><td><strong>Causative</strong></td><td>have/make/let + person + V1 | get + person + to + V1 | passive make -> be made + to + V1 | have/get + object + V3</td></tr>
+                <tr><td><strong>Reported Speech</strong></td><td>say + (that) + clause | tell + object + (that) + clause | backshift tense & waktu | pertanyaan: wh-/if + S + V | negatif: not to + V1</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>2. Jebakan UAS & Trik Cepat</h3>
+          <ul style="padding-left:20px;display:flex;flex-direction:column;gap:8px;">
+            <li><strong>First Conditional:</strong> Jangan taruh 'will' di if-clause standar ('If she arrives...', bukan 'If she will arrive...').</li>
+            <li><strong>Mixed Conditional:</strong> Lihat keterangan waktu seperti 'now' vs 'yesterday/last year'.</li>
+            <li><strong>Suggest:</strong> Pakai 'suggest that + S + V1' atau 'suggest + -ing', hindari 'suggest someone to + V1'.</li>
+            <li><strong>Causative 'to':</strong> Ingat GET + orang + TO + V1 dan BE MADE + TO + V1.</li>
+            <li><strong>Reported Question:</strong> Selalu urutkan Subjek lalu Verb ('asked where I lived', bukan 'where did I live').</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>3. Daftar Irregular Verbs Penting (V1 – V2 – V3)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>V1 (Base/Present)</th><th>V2 (Past)</th><th>V3 (Past Participle)</th><th>Arti</th></tr>
+              </thead>
+              <tbody>
+                ${IRREGULAR_VERBS.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // 8. My Progress
+    function renderProgressPage() {
+      const strong = [];
+      const weak = [];
+      TOPICS.forEach((t) => {
+        const st = appState.quizStats.byTopic[t.id] || { answered: 0, correct: 0 };
+        if (st.answered > 0) {
+          const pct = Math.round((st.correct / st.answered) * 100);
+          const item = `${t.title} (${pct}% • ${st.correct}/${st.answered})`;
+          if (pct >= 70) strong.push(item);
+          else if (pct < 60) weak.push(item);
+        }
+      });
+
+      const fcUnderstood = Object.values(appState.flashcardStatus).filter((v) => v === "understood").length;
+      const fcPractice = Object.values(appState.flashcardStatus).filter((v) => v === "practice").length;
+
+      document.getElementById("progressContainer").innerHTML = `
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Modul Selesai</div>
+            <div class="stat-value">${appState.completedLessons.length} / 6</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Soal Latihan/Ujian</div>
+            <div class="stat-value">${appState.quizStats.answered}</div>
+            <div class="stat-note">Benar: ${appState.quizStats.correct}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Flashcard Understood</div>
+            <div class="stat-value">${fcUnderstood}</div>
+            <div class="stat-note">Need Practice: ${fcPractice}</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Strong Topics & Weak Topics</h3>
+          <p style="margin-top:8px;"><strong>Strong Topics (≥70%):</strong> ${strong.length ? strong.join(", ") : "Belum ada topik ≥70%"}</p>
+          <p style="margin-top:8px;"><strong>Weak Topics (&lt;60%):</strong> ${weak.length ? weak.join(", ") : "Tidak ada topik lemah terdeteksi"}</p>
+          <div class="btn-row" style="margin-top:16px;">
+            <button class="btn btn-secondary" onclick="startWeakTopicDrill()">Latihan Topik Lemah</button>
+            <button class="btn btn-danger-soft" onclick="resetAllProgress()">Reset Semua Progress</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Riwayat Aktivitas Terakhir</h3>
+          ${appState.quizHistory.length === 0
+            ? "<p style='color:var(--muted);'>Belum ada riwayat kuis atau ujian.</p>"
+            : `<ul style="padding-left:20px;display:flex;flex-direction:column;gap:6px;">
+                ${appState.quizHistory.slice(0, 15).map((h) => `<li>[${h.time}] <strong>${h.topicTitle}</strong> — ${h.isCorrect ? "<span class='mistake-right'>✔ Benar/Lulus</span>" : "<span class='mistake-wrong'>✘ Perlu Latihan</span>"}</li>`).join("")}
+              </ul>`
+          }
+        </div>
+      `;
+    }
+
+    function resetAllProgress() {
+      appState = structuredClone(DEFAULT_STATE);
+      basicsAnswered = {};
+      saveState();
+      renderProgressPage();
+    }
+
+    // Initial render
+    renderDashboard();
+  </script>
+</body>
+</html>
